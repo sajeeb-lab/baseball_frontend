@@ -670,6 +670,35 @@ input[type="file"].hidden-file{display:none}
 #panel-financials .tf-inv-email em{font-style:normal;color:var(--tf-sub)}
 #panel-financials .tf-inv-muted{font-size:13px;color:var(--tf-sub)}
 @media(max-width:560px){#panel-financials .tf-inv-grid{grid-template-columns:1fr}}
+#tf-inv-overlay .tf-im{max-width:560px;border-radius:14px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+#tf-inv-overlay .tf-im-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 18px;border-bottom:1px solid #eef1f5;background:#fff}
+#tf-inv-overlay .tf-im-head h3{font-family:'Oswald',sans-serif;font-weight:700;font-size:24px;letter-spacing:.03em;text-transform:uppercase;color:#0f172a;margin:0;line-height:1.15}
+#tf-inv-overlay .tf-im-sub{font-family:'Open Sans',sans-serif;font-size:14px;color:#5b6576;margin-top:4px}
+#tf-inv-overlay .tf-im-x{width:36px;height:36px;flex:0 0 auto;border:1px solid #e3e8ef;border-radius:8px;background:#fff;color:#0f172a;display:grid;place-items:center;cursor:pointer}
+#tf-inv-overlay .tf-im-x:hover{background:#f6f8fb}
+#tf-inv-overlay .tf-im-x svg{width:16px;height:16px}
+#tf-inv-overlay .tf-im-body{padding:20px 24px 22px;overflow-y:auto}
+#tf-inv-overlay .tf-im-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#tf-inv-overlay .tf-im-field{margin-bottom:16px;min-width:0}
+#tf-inv-overlay .tf-im-label{display:block;font-family:'Open Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5b6576;margin-bottom:8px}
+#tf-inv-overlay .tf-im-label em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400}
+#tf-inv-overlay .tf-im-input{width:100%;height:46px;border:1px solid #dfe4ec;border-radius:8px;padding:0 14px;font-family:'Open Sans',sans-serif;font-size:15px;color:#0f172a;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+#tf-inv-overlay .tf-im-input::placeholder{color:#9aa4b2}
+#tf-inv-overlay .tf-im-input:focus{border-color:#1d3fc6;box-shadow:0 0 0 3px rgba(29,63,198,.1)}
+#tf-inv-overlay .tf-im-select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;cursor:pointer}
+#tf-inv-overlay .tf-im-money{position:relative}
+#tf-inv-overlay .tf-im-money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9aa4b2;font-size:15px;pointer-events:none}
+#tf-inv-overlay .tf-im-money .tf-im-input{padding-left:30px}
+#tf-inv-overlay .tf-im-textarea{height:auto;min-height:110px;padding:12px 14px;resize:vertical}
+#tf-inv-overlay .tf-im-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;background:#f6f8fb;border-top:1px solid #eef1f5}
+#tf-inv-overlay .tf-im-cancel,#tf-inv-overlay .tf-im-save{height:44px;padding:0 22px;border-radius:8px;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#tf-inv-overlay .tf-im-cancel{background:#fff;border:1px solid #dfe4ec;color:#0f172a}
+#tf-inv-overlay .tf-im-cancel:hover{background:#eef1f5}
+#tf-inv-overlay .tf-im-save{background:#0f172a;border:1px solid #0f172a;color:#fff}
+#tf-inv-overlay .tf-im-save:hover{background:#1e293b}
+#tf-inv-overlay .tf-inv-error{display:none;padding:.7rem 1rem;border-radius:8px;font-size:13px;margin-bottom:16px;background:#fef3f5;border:1px solid #f5c6cb;color:#c8102e}
+#tf-inv-overlay .tf-inv-error.show{display:block}
+@media(max-width:560px){#tf-inv-overlay .tf-im-grid{grid-template-columns:1fr}#tf-inv-overlay .tf-im-head h3{font-size:20px}}
 #panel-financials .tfp-inv-flash{display:flex;align-items:center;gap:10px;background:#f0faf3;border:1px solid #bfe6cb;color:var(--tf-green);font-weight:600;font-size:14px;border-radius:8px;padding:10px 14px;margin-bottom:14px;animation:tfFlash .25s ease}
 #panel-financials .tfp-inv-flash span{width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:12px}
 @keyframes tfFlash{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -1434,42 +1463,53 @@ function renderDashboard(coach){
 
       <!-- NEW INVOICE MODAL (player profile → Invoicing → + New invoice) -->
       <div class="edit-overlay" id="tf-inv-overlay">
-        <div class="edit-modal" style="max-width:560px">
-          <div class="edit-modal-head">
-            <h3 id="tf-inv-title-h">New invoice</h3>
-            <button class="edit-modal-close" onclick="tfCloseNewInvoice()" aria-label="Close">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <div class="edit-modal tf-im">
+          <div class="tf-im-head">
+            <div>
+              <h3 id="tf-inv-title-h">New invoice</h3>
+              <div class="tf-im-sub" id="tf-inv-sub"></div>
+            </div>
+            <button type="button" class="tf-im-x" onclick="tfCloseNewInvoice()" aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
-          <div class="edit-modal-body" style="max-height:65vh;overflow-y:auto">
-            <div class="tf-inv-summary" id="tf-inv-summary"></div>
+          <div class="tf-im-body">
             <div class="tf-inv-error" id="tf-inv-error"></div>
-            <div class="field-group">
-              <label class="field-label" for="tf-inv-name">Invoice title</label>
-              <input class="field-input" id="tf-inv-name" type="text" maxlength="100">
+            <div class="tf-im-field">
+              <label class="tf-im-label" for="tf-inv-name">Description</label>
+              <input class="tf-im-input" id="tf-inv-name" type="text" maxlength="100" placeholder="e.g. Tournament fee — Fall World Series">
             </div>
-            <div class="tf-inv-grid">
-              <div class="field-group">
-                <label class="field-label" for="tf-inv-amount">Amount ($)</label>
-                <input class="field-input" id="tf-inv-amount" type="number" min="1" step="0.01">
+            <div class="tf-im-grid">
+              <div class="tf-im-field">
+                <label class="tf-im-label" for="tf-inv-issue">Issue date</label>
+                <input class="tf-im-input" id="tf-inv-issue" type="date">
               </div>
-              <div class="field-group">
-                <label class="field-label" for="tf-inv-due">Due date</label>
-                <input class="field-input" id="tf-inv-due" type="date">
+              <div class="tf-im-field">
+                <label class="tf-im-label" for="tf-inv-due">Due date</label>
+                <input class="tf-im-input" id="tf-inv-due" type="date">
+              </div>
+              <div class="tf-im-field">
+                <label class="tf-im-label" for="tf-inv-amount">Amount</label>
+                <div class="tf-im-money"><span>$</span><input class="tf-im-input" id="tf-inv-amount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+              </div>
+              <div class="tf-im-field">
+                <label class="tf-im-label" for="tf-inv-status">Status</label>
+                <select class="tf-im-input tf-im-select" id="tf-inv-status">
+                  <option value="upcoming">Upcoming</option>
+                  <option value="due">Due next</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="paid">Paid</option>
+                </select>
               </div>
             </div>
-            <div class="field-group">
-              <div class="field-label">Send to</div>
-              <div class="tf-inv-emails" id="tf-inv-emails"></div>
-            </div>
-            <div class="field-group" style="margin-bottom:0">
-              <label class="field-label" for="tf-inv-notes">Notes on the invoice (optional)</label>
-              <textarea class="field-textarea" id="tf-inv-notes" maxlength="1000" placeholder="e.g. Remaining balance for the 2026 season."></textarea>
+            <div class="tf-im-field" style="margin-bottom:0">
+              <label class="tf-im-label" for="tf-inv-notes">Note to family <em>(optional)</em></label>
+              <textarea class="tf-im-input tf-im-textarea" id="tf-inv-notes" maxlength="1000" placeholder="Shown on the invoice email"></textarea>
             </div>
           </div>
-          <div class="edit-modal-foot">
-            <button class="edit-cancel-btn" id="tf-inv-cancel" onclick="tfCloseNewInvoice()">Cancel</button>
-            <button class="edit-save-btn" id="tf-inv-submit" onclick="tfSubmitNewInvoice()">Create invoice</button>
+          <div class="tf-im-foot">
+            <button type="button" class="tf-im-cancel" id="tf-inv-cancel" onclick="tfCloseNewInvoice()">Cancel</button>
+            <button type="button" class="tf-im-save" id="tf-inv-submit" onclick="tfSubmitNewInvoice()">Create invoice</button>
           </div>
         </div>
       </div>
@@ -3336,10 +3376,10 @@ function tfPlayerHtml(p, r) {
   const created = tfGetLocalInvoices(p._id);
   const createdRows = created.map((c, k) => `<tr class="${c.id === _tfInvHighlight ? 'tfp-inv-new' : ''}">
       <td><div class="tfp-inv-desc">${esc(c.title)}</div><div class="tfp-inv-no">INV-${esc(initials)}-${String(items.length + k + 1).padStart(3,'0')}</div></td>
-      <td class="tfp-muted">${esc(tfFmtDate(c.createdAt))}</td>
+      <td class="tfp-muted">${esc(tfFmtDate(c.issueDate || c.createdAt))}</td>
       <td><b>${esc(tfFmtDate(c.dueDate))}</b></td>
       <td class="tfp-amt">${fmt2(c.amount)}</td>
-      <td><span class="tf-badge tf-b-partial">Created</span></td>
+      <td><span class="tf-badge ${(ST[c.status] || ST.upcoming)[1]}">${(ST[c.status] || ST.upcoming)[0]}</span></td>
       <td class="tfp-inv-act"><button type="button" class="tfp-mini" onclick="tfOpenNewInvoice('${p._id}','${c.id}')">Edit</button><button type="button" class="tfp-mini" onclick="tfDeleteInvoice('${p._id}','${c.id}')">Delete</button></td></tr>`).join('');
   const invCount = items.length + created.length;
 
@@ -3572,42 +3612,27 @@ async function tfOpenNewInvoice(paymentId, editId) {
   const deadline = tfParseDate(p.payment_deadline);
   const due = (deadline && deadline >= today) ? deadline : new Date(today.getTime() + 7 * 864e5);
 
-  document.getElementById('tf-inv-title-h').textContent = (editing ? 'Edit invoice — ' : 'New invoice — ') + (p.player_name || 'Player');
-  document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create invoice';
-  document.getElementById('tf-inv-summary').innerHTML =
-    `<span>Total fee <b>${fmt2(p.total_fee)}</b></span><span>Paid <b class="g">${fmt2(p.amount_paid)}</b></span><span>Balance <b class="r">${fmt2(balance)}</b></span>`;
-  document.getElementById('tf-inv-name').value   = dep ? 'Remaining balance' : 'Player fee';
-  const amt = document.getElementById('tf-inv-amount');
-  amt.value = ''; amt.max = balance.toFixed(2); amt.placeholder = 'Max ' + balance.toFixed(2);
-  document.getElementById('tf-inv-due').value    = tfIsoDate(due);
-  document.getElementById('tf-inv-notes').value  = '';
-  if (editing) {
-    document.getElementById('tf-inv-name').value  = editing.title;
-    amt.value = Number(editing.amount).toFixed(2);
-    document.getElementById('tf-inv-due').value   = editing.dueDate;
-    document.getElementById('tf-inv-notes').value = editing.notes || '';
-  }
-  tfInvError('');
+  const created = tfGetLocalInvoices(paymentId);
+  const nos = [...document.querySelectorAll('#tfp-invoicing .tfp-inv-no')].map(e => e.textContent.trim());
+  const planCount = Math.max(0, nos.length - created.length);
+  const ini = (p.player_name || '').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('') || '?';
+  const idx = editing ? created.findIndex(x => x.id === editing.id) : created.length;
+  const invNo = 'INV-' + ini + '-' + String(planCount + idx + 1).padStart(3,'0');
 
-  // Family emails from the player's registration
-  const box = document.getElementById('tf-inv-emails');
-  box.innerHTML = '<span class="tf-inv-muted">Loading family emails…</span>';
+  document.getElementById('tf-inv-title-h').textContent = editing ? 'Edit invoice' : 'New invoice';
+  document.getElementById('tf-inv-sub').textContent = invNo + ' · ' + (p.player_name || 'Player');
+  document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create invoice';
+  const amt = document.getElementById('tf-inv-amount');
+  amt.max = balance > 0 ? balance.toFixed(2) : '';
+  document.getElementById('tf-inv-name').value   = editing ? editing.title : '';
+  amt.value = editing ? Number(editing.amount).toFixed(2) : '';
+  document.getElementById('tf-inv-issue').value  = editing ? (editing.issueDate || tfIsoDate(new Date(editing.createdAt))) : tfIsoDate(today);
+  document.getElementById('tf-inv-due').value    = editing ? editing.dueDate : tfIsoDate(due);
+  document.getElementById('tf-inv-status').value = editing ? (editing.status || 'upcoming') : 'upcoming';
+  document.getElementById('tf-inv-notes').value  = editing ? (editing.notes || '') : '';
+  tfInvError('');
   document.getElementById('tf-inv-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
-  const r = (await tfGetRosterPlayer(p)) || {};
-  const people = [
-    { who: 'Mother', name: [r.motherFirst, r.motherLast].filter(Boolean).join(' '), email: r.motherEmail, on: true },
-    { who: 'Father', name: [r.fatherFirst, r.fatherLast].filter(Boolean).join(' '), email: r.fatherEmail, on: true },
-    { who: 'Player', name: r.name || p.player_name || '', email: r.email, on: false },
-  ].filter(x => x.email && /@/.test(x.email));
-  if (editing) people.forEach(x => { x.on = (editing.emails || []).includes(x.email); });
-  const seen = new Set();
-  const list = people.filter(x => { const k = x.email.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-  if (list.length && !list.some(x => x.on)) list[0].on = true;
-  box.innerHTML = list.length ? list.map((x, i) => `
-    <label class="tf-inv-email"><input type="checkbox" value="${esc(x.email)}" ${x.on ? 'checked' : ''}>
-      <span><b>${esc(x.who)}${x.name ? ' · ' + esc(x.name) : ''}</b><em>${esc(x.email)}</em></span></label>`).join('')
-    : '<span class="tf-inv-muted">No family email on file for this player.</span>';
   setTimeout(() => document.getElementById('tf-inv-name').focus(), 50);
 }
 function tfCloseNewInvoice() {
@@ -3626,18 +3651,20 @@ async function tfSubmitNewInvoice() {
   const balance = parseFloat(p.balance) || 0;
   const title  = document.getElementById('tf-inv-name').value.trim();
   const amount = parseFloat(document.getElementById('tf-inv-amount').value);
+  const issueDate = document.getElementById('tf-inv-issue').value;
   const dueDate = document.getElementById('tf-inv-due').value;
+  const status = document.getElementById('tf-inv-status').value || 'upcoming';
   const notes  = document.getElementById('tf-inv-notes').value.trim();
-  const emails = [...document.querySelectorAll('#tf-inv-emails input[type=checkbox]:checked')].map(c => c.value);
-  if (!title)                          return tfInvError('Please enter an invoice title.');
+  if (!title)                          return tfInvError('Please enter a description.');
+  if (!issueDate)                      return tfInvError('Please choose an issue date.');
+  if (!dueDate)                        return tfInvError('Please choose a due date.');
+  if (dueDate < issueDate)             return tfInvError("The due date can't be before the issue date.");
   if (!(amount > 0))                   return tfInvError('Please enter an amount greater than $0.');
   if (amount > balance + 0.001)        return tfInvError(`The amount can't be more than the balance due ($${balance.toFixed(2)}).`);
-  if (!dueDate)                        return tfInvError('Please choose a due date.');
-  if (!emails.length)                  return tfInvError('Select at least one email for the invoice.');
   tfInvError('');
 
   const list = tfGetLocalInvoices(p._id);
-  const data = { title, amount: Math.round(amount * 100) / 100, dueDate, emails, notes };
+  const data = { title, amount: Math.round(amount * 100) / 100, issueDate, dueDate, status, notes };
   let id;
   if (_tfInvEditId) {
     const inv = list.find(x => x.id === _tfInvEditId);
