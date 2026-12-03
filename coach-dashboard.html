@@ -706,6 +706,19 @@ input[type="file"].hidden-file{display:none}
 #panel-financials .tfp-inv-act{white-space:nowrap;text-align:right}
 #panel-financials .tfp-mini{height:30px;padding:0 11px;margin-left:6px;background:#fff;color:var(--tf-ink);border:1px solid var(--tf-btn);border-radius:6px;font-family:'Open Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
 #panel-financials .tfp-mini:hover{border-color:var(--tf-ink)}
+#panel-financials .tfp-mini:disabled{opacity:.5;cursor:default}
+#panel-financials .tfp-inv-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;background:#e8edfc;color:#1d3fc6;vertical-align:middle}
+#panel-financials .tfp-inv-meta{color:var(--tf-sub);font-size:12px;margin-top:2px}
+#panel-financials .tfp-inv-err{color:#c8102e;font-size:12px;font-weight:600;margin-top:3px}
+#panel-financials .tfp-late{color:#b45309;font-weight:600}
+#panel-financials .tfp-inv-act a.tfp-mini{display:inline-flex;align-items:center;text-decoration:none}
+#tf-inv-overlay .tf-im-hint{font-size:12px;color:#5a6a7a;margin-top:6px;line-height:1.4}
+#tf-inv-overlay .tf-im-who{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#tf-inv-overlay .tf-im-who button{height:26px;padding:0 10px;border:1px solid #dfe4ec;background:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:#0f172a}
+#tf-inv-overlay .tf-im-who button.on{border-color:#1d3fc6;color:#1d3fc6}
+#tf-inv-overlay .tf-im-save.alt{background:#fff;border:1px solid #dfe4ec;color:#0f172a}
+#tf-inv-overlay .tf-im-save.alt:hover{background:#eef1f5}
+#tf-inv-overlay .tf-im-input[readonly]{background:#f4f6f9;color:#5a6a7a}
 #panel-financials .tfp-empty{padding:18px 20px;text-align:center;color:var(--tf-sub);font-size:14px}
 @media(max-width:1000px){#panel-financials .tfp-grid{grid-template-columns:1fr}#panel-financials .tfp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#panel-financials .tfp-stats{grid-template-columns:1fr}#panel-financials .tfp-head{padding:18px}#panel-financials .tfp-name{font-size:24px}#panel-financials .tfp-hero h1{font-size:26px}#panel-financials .tfp-actions{width:100%}#panel-financials .tfp-abtn{flex:1;justify-content:center}}
@@ -1491,15 +1504,12 @@ function renderDashboard(coach){
               <div class="tf-im-field">
                 <label class="tf-im-label" for="tf-inv-amount">Amount</label>
                 <div class="tf-im-money"><span>$</span><input class="tf-im-input" id="tf-inv-amount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                <div class="tf-im-hint" id="tf-inv-amount-hint"></div>
               </div>
               <div class="tf-im-field">
-                <label class="tf-im-label" for="tf-inv-status">Status</label>
-                <select class="tf-im-input tf-im-select" id="tf-inv-status">
-                  <option value="upcoming">Upcoming</option>
-                  <option value="due">Due next</option>
-                  <option value="overdue">Overdue</option>
-                  <option value="paid">Paid</option>
-                </select>
+                <label class="tf-im-label" for="tf-inv-sendto">Send to (email)</label>
+                <input class="tf-im-input" id="tf-inv-sendto" type="email" maxlength="200" placeholder="parent@email.com">
+                <div class="tf-im-who" id="tf-inv-who"></div>
               </div>
             </div>
             <div class="tf-im-field" style="margin-bottom:0">
@@ -1509,7 +1519,8 @@ function renderDashboard(coach){
           </div>
           <div class="tf-im-foot">
             <button type="button" class="tf-im-cancel" id="tf-inv-cancel" onclick="tfCloseNewInvoice()">Cancel</button>
-            <button type="button" class="tf-im-save" id="tf-inv-submit" onclick="tfSubmitNewInvoice()">Create invoice</button>
+            <button type="button" class="tf-im-save alt" id="tf-inv-draft" onclick="tfSubmitNewInvoice(false)">Save draft</button>
+            <button type="button" class="tf-im-save" id="tf-inv-submit" onclick="tfSubmitNewInvoice(true)">Create &amp; send</button>
           </div>
         </div>
       </div>
@@ -3228,6 +3239,7 @@ async function tfOpenPlayer(paymentId) {
   _tfCurrentRoster = r || {};
   prof.innerHTML = tfPlayerHtml(p, _tfCurrentRoster);
   tfLoadNotes(p._id);
+  tfLoadInvoices(p._id);
 }
 
 const TF_MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -3285,7 +3297,15 @@ function tfPlayerHtml(p, r) {
       issued: p.registered_date, due: tfParseDate(p.registered_date) || p.registered_date,
       state: p.deposit_paid ? 'paid' : 'due', paidDate: p.deposit_paid_date });
   }
-  if (!monthly) {
+  const balRecs = (Array.isArray(p.payment_history) ? p.payment_history : []).filter(rec => rec.status !== 'Refunded');
+  if (!monthly && balRecs.length) {
+    // Balance paid (partly or fully) through invoices → one paid row each, then what is still owed
+    balRecs.forEach(rec => items.push({ desc: 'Balance payment' + (rec.invoice_number ? ' · ' + rec.invoice_number : ''),
+      short: 'Balance payment' + (rec.invoice_number ? ' · ' + rec.invoice_number : ''), amount: parseFloat(rec.amount) || 0,
+      issued: rec.paid_at, due: tfParseDate(rec.due_date) || rec.due_date || deadline, state: 'paid', paidDate: rec.paid_at }));
+    if (balance > 0) items.push({ desc: 'Remaining balance', short: 'Remaining balance', amount: balance,
+      issued: p.registered_date, due: deadline || p.payment_deadline, state: pastDue ? 'overdue' : 'upcoming' });
+  } else if (!monthly) {
     const amt = Math.max(0, fee - dep);
     if (amt > 0) items.push({ desc: dep ? 'Remaining balance — one-time' : 'Player fee — one-time',
       short: dep ? 'Remaining balance' : 'Full player fee', amount: amt,
@@ -3318,17 +3338,26 @@ function tfPlayerHtml(p, r) {
       hist.push({ date: it.month, desc: `Monthly installment ${k+1}`, amt: a });
     });
   }
+  // Balance payments recorded by the backend (invoice paid via GHL / Stripe link)
+  (Array.isArray(p.payment_history) ? p.payment_history : []).forEach(rec => {
+    const a = parseFloat(rec.amount) || 0;
+    const refunded = rec.status === 'Refunded';
+    hist.push({ date: rec.paid_at, desc: rec.description || ('Invoice ' + (rec.invoice_number || '')), amt: a,
+      method: rec.method || 'Invoice', late: rec.overdue ? (rec.days_overdue || 0) : 0, refunded,
+      receipt: rec.receipt_url || '', after: rec.balance_after });
+    if (!refunded) accounted += a;
+  });
   const other = paid - accounted;
   if (other > 0.009) {
     const atReg = !dep && !monthly;
     hist.push({ date: atReg ? p.registered_date : (p.updated_at || ''), desc: dep ? 'Remaining balance' : 'Player fee', amt: other });
   }
-  const lastPay = hist.length ? hist[hist.length-1].date : '';
+  const lastPay = p.last_payment_at || (hist.length ? hist[hist.length-1].date : '');
 
   // ── Activity (newest first) ──
   const act = [];
   if (!isPaid && pastDue) act.push({ text: 'Payment deadline passed', time: tfFmtDate(deadline), dot: '#c8102e' });
-  hist.slice().reverse().forEach(h => act.push({ text: `${fmt2(h.amt)} payment received`, time: h.date ? tfFmtDate(h.date) : '', dot: '#16a34a' }));
+  hist.slice().reverse().forEach(h => act.push({ text: h.refunded ? `${fmt2(h.amt)} duplicate payment refunded` : `${fmt2(h.amt)} payment received${h.late ? ` · ${h.late} day${h.late===1?'':'s'} late` : ''}`, time: h.date ? tfFmtDate(h.date) : '', dot: h.refunded ? '#c8102e' : h.late ? '#b45309' : '#16a34a' }));
   act.push({ text: 'Registered · payment plan created', time: tfFmtDate(p.registered_date), dot: '#1d3fc6' });
 
   // ── Deadline card text ──
@@ -3366,28 +3395,23 @@ function tfPlayerHtml(p, r) {
   }).join('') || '<div class="tfp-empty">No payment plan on file.</div>';
 
   const invRows = items.map((it, k) => `<tr>
-      <td><div class="tfp-inv-desc">${esc(it.desc)}</div><div class="tfp-inv-no">INV-${esc(initials)}-${String(k+1).padStart(3,'0')}</div></td>
+      <td><div class="tfp-inv-desc">${esc(it.desc)}</div></td>
       <td class="tfp-muted">${esc(tfFmtDate(it.issued))}</td>
       <td><b>${esc(tfFmtDate(it.due))}</b></td>
       <td class="tfp-amt">${fmt2(it.amount)}</td>
       <td><span class="tf-badge ${ST[it.state][1]}">${ST[it.state][0]}</span></td><td></td></tr>`).join('');
 
-  // Invoices the coach created with "+ New invoice" (kept in this browser for now)
-  const created = tfGetLocalInvoices(p._id);
-  const createdRows = created.map((c, k) => `<tr class="${c.id === _tfInvHighlight ? 'tfp-inv-new' : ''}">
-      <td><div class="tfp-inv-desc">${esc(c.title)}</div><div class="tfp-inv-no">INV-${esc(initials)}-${String(items.length + k + 1).padStart(3,'0')}</div></td>
-      <td class="tfp-muted">${esc(tfFmtDate(c.issueDate || c.createdAt))}</td>
-      <td><b>${esc(tfFmtDate(c.dueDate))}</b></td>
-      <td class="tfp-amt">${fmt2(c.amount)}</td>
-      <td><span class="tf-badge ${(ST[c.status] || ST.upcoming)[1]}">${(ST[c.status] || ST.upcoming)[0]}</span></td>
-      <td class="tfp-inv-act"><button type="button" class="tfp-mini" onclick="tfOpenNewInvoice('${p._id}','${c.id}')">Edit</button><button type="button" class="tfp-mini" onclick="tfDeleteInvoice('${p._id}','${c.id}')">Delete</button></td></tr>`).join('');
-  const invCount = items.length + created.length;
+  // Real invoices (created by the coach or automatically after registration) — loaded from the backend
+  const created = _tfInvoices[p._id] || [];
+  const invCount = created.length;
 
   const depBox = dep > 0 ? (p.deposit_paid
     ? `<div class="tfp-depbox ok"><span class="tfp-depic">✓</span><div><b>Deposit paid in full</b><div>${esc(tfFmtDate(p.deposit_paid_date))} · Card</div></div><span class="tfp-depamt">${fmt2(dep)}</span></div>`
     : `<div class="tfp-depbox bad"><span class="tfp-depic">!</span><div><b>Deposit not paid</b><div>Due at registration</div></div><span class="tfp-depamt">${fmt2(dep)}</span></div>`) : '';
 
-  const histRows = hist.length ? hist.map(h => `<tr><td>${esc(h.date ? tfFmtDate(h.date) : '—')}</td><td>${esc(h.desc)}</td><td>Card</td><td class="tfp-amt g">${fmt2(h.amt)}</td></tr>`).join('')
+  const histRows = hist.length ? hist.map(h => `<tr><td>${esc(h.date ? tfFmtDate(h.date) : '—')}</td>
+      <td>${esc(h.desc)}${h.refunded ? ' <span class="tfp-late">· refunded</span>' : h.late ? ` <span class="tfp-late">· ${h.late} day${h.late===1?'':'s'} late</span>` : ''}${h.after != null && !h.refunded ? `<div class="tfp-inv-meta">Balance after: ${fmt2(h.after)}${h.receipt ? ` · <a href="${esc(h.receipt)}" target="_blank" rel="noopener">Receipt</a>` : ''}</div>` : ''}</td>
+      <td>${esc(h.method || 'Card')}</td><td class="tfp-amt ${h.refunded ? '' : 'g'}">${h.refunded ? `<s>${fmt2(h.amt)}</s>` : fmt2(h.amt)}</td></tr>`).join('')
     : '<tr><td colspan="4"><div class="tfp-empty">No payments received yet.</div></td></tr>';
 
   return `
@@ -3436,7 +3460,7 @@ function tfPlayerHtml(p, r) {
 
         <div class="tf-card" id="tfp-invoicing">
           <div class="tf-card-head tfp-ch">
-            <div><div class="tfp-title">Invoicing</div><div class="tfp-ch-sub">${invCount} invoice${invCount===1?'':'s'} · ${monthly ? 'Monthly payments' : 'Full payment'}</div></div>
+            <div><div class="tfp-title">Invoicing</div><div class="tfp-ch-sub"><span id="tfp-inv-count">${invCount} invoice${invCount===1?'':'s'}</span> · ${monthly ? 'Monthly payments' : 'Full payment'}</div></div>
             <div class="tfp-ch-actions">
               <button type="button" class="tfp-link" onclick="tfBackToList()">Plan set in Team Financials →</button>
               ${balance > 0 ? `<button type="button" class="tfp-newinv" onclick="tfOpenNewInvoice('${p._id}')">+ New invoice</button>` : ''}
@@ -3448,8 +3472,13 @@ function tfPlayerHtml(p, r) {
             <div class="tfp-sec">Invoices</div>
             <div class="tfp-tablewrap"><table class="tfp-table">
               <thead><tr><th>Invoice</th><th>Issued</th><th>Due date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
-              <tbody>${(invRows + createdRows) || '<tr><td colspan="6"><div class="tfp-empty">No invoices.</div></td></tr>'}</tbody>
+              <tbody id="tfp-inv-body">${tfInvoiceTbody(p._id)}</tbody>
             </table></div>
+            ${invRows ? `<div class="tfp-sec" style="margin-top:18px">Payment schedule</div>
+            <div class="tfp-tablewrap"><table class="tfp-table">
+              <thead><tr><th>Item</th><th>Issued</th><th>Due date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+              <tbody>${invRows}</tbody>
+            </table></div>` : ''}
           </div>
         </div>
 
@@ -3567,18 +3596,115 @@ async function tfDeleteNote(paymentId, noteId) {
 }
 
 
-/* ── New invoice (player profile → Invoicing) ──
-   No backend yet: invoices are kept in this browser (localStorage) until the GHL
-   invoice connection is built. Nothing is emailed or charged. */
+/* ── Invoices (player profile → Invoicing) ──
+   Stored on the backend (/api/coach/invoices). When GHL is configured on the backend,
+   GHL creates and emails the invoice; the family pays there and a GHL workflow updates
+   the balance + payment history. An invoice is also created automatically after a
+   deposit-only registration (shown with an "Auto" tag). */
 let _tfInvPaymentId = null, _tfInvEditId = null, _tfInvFlash = '', _tfInvHighlight = null, _tfCurrentRoster = {};
-const _tfInvMem = {};
-function tfGetLocalInvoices(pid) {
-  try { const v = localStorage.getItem('tf_invoices_' + pid); if (v) return JSON.parse(v) || []; } catch (e) { /* ignore */ }
-  return _tfInvMem[pid] || [];
+const _tfInvoices = {};      // paymentId -> invoices from the backend
+const TF_INV_ST = { draft:['Draft','tf-b-none'], sent:['Sent','tf-b-partial'], paid:['Paid','tf-b-paid'], cancelled:['Cancelled','tf-b-unpaid'] };
+
+function tfLabelDate(iso) {           // "2026-12-03" -> "December 3, 2026" (format used everywhere in the backend)
+  const d = tfParseDate(iso);
+  return d ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
 }
-function tfSaveLocalInvoices(pid, list) {
-  _tfInvMem[pid] = list;
-  try { localStorage.setItem('tf_invoices_' + pid, JSON.stringify(list)); } catch (e) { /* ignore */ }
+function tfInvoiceTbody(pid) {
+  const fmt2 = n => '$' + (parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const p = _playerPayments.find(x => x._id === pid) || {};
+  const balance = parseFloat(p.balance) || 0;
+  const rows = (_tfInvoices[pid] || []).map(inv => {
+    const st = TF_INV_ST[inv.status] || TF_INV_ST.draft;
+    const live = inv.status === 'draft' || inv.status === 'sent';
+    const due = tfParseDate(inv.dueDate);
+    const overdue = inv.status === 'sent' && due && due < today;
+    const lockedInGhl = inv.provider === 'ghl' && inv.ghlInvoiceId;
+    const meta = [inv.sendTo, inv.provider === 'ghl' ? ('via GHL' + (inv.ghlInvoiceNumber ? ' #' + inv.ghlInvoiceNumber : '')) : '',
+      inv.status === 'paid' && inv.paidAt ? 'Paid ' + tfFmtDate(inv.paidAt) : ''].filter(Boolean).join(' · ');
+    const btn = (label, fn, dis) => `<button type="button" class="tfp-mini" ${dis ? 'disabled' : ''} onclick="${fn}">${label}</button>`;
+    const acts = [
+      live && balance > 0 ? btn(inv.status === 'sent' ? 'Resend' : 'Send', `tfSendInvoice('${pid}','${inv._id}')`) : '',
+      live && !lockedInGhl ? btn('Edit', `tfOpenNewInvoice('${pid}','${inv._id}')`) : '',
+      inv.status === 'sent' ? btn('Cancel', `tfCancelInvoice('${pid}','${inv._id}')`) : '',
+      inv.status === 'draft' || inv.status === 'cancelled' ? btn('Delete', `tfDeleteInvoice('${pid}','${inv._id}')`) : '',
+      inv.status === 'paid' && inv.receiptUrl ? `<a class="tfp-mini" href="${esc(inv.receiptUrl)}" target="_blank" rel="noopener">Receipt</a>` : '',
+    ].join('');
+    return `<tr class="${inv._id === _tfInvHighlight ? 'tfp-inv-new' : ''}">
+      <td><div class="tfp-inv-desc">${esc(inv.description)}${inv.autoCreated ? '<span class="tfp-inv-tag" title="Created automatically after registration">AUTO</span>' : ''}</div>
+        <div class="tfp-inv-no">${esc(inv.number)}</div>
+        ${meta ? `<div class="tfp-inv-meta">${esc(meta)}</div>` : ''}
+        ${inv.lastError && live ? `<div class="tfp-inv-err">⚠ ${esc(inv.lastError)}</div>` : ''}</td>
+      <td class="tfp-muted">${esc(tfFmtDate(inv.issueDate || inv.createdAt))}</td>
+      <td><b>${esc(tfFmtDate(inv.dueDate))}</b>${overdue ? '<div class="tfp-inv-err">Overdue</div>' : ''}</td>
+      <td class="tfp-amt">${fmt2(inv.status === 'paid' ? inv.paidAmount : inv.amount)}</td>
+      <td><span class="tf-badge ${st[1]}">${st[0]}</span>${inv.status === 'paid' && inv.paidOverdue ? `<div class="tfp-late" style="font-size:12px">${inv.daysOverdue} day${inv.daysOverdue===1?'':'s'} late</div>` : ''}</td>
+      <td class="tfp-inv-act">${acts}</td></tr>`;
+  }).join('');
+  if (rows) return rows;
+  if (!(pid in _tfInvoices)) return '<tr><td colspan="6"><div class="tfp-empty">Loading invoices…</div></td></tr>';
+  return `<tr><td colspan="6"><div class="tfp-empty">No invoices yet.${balance > 0 ? ' Use “+ New invoice” to send the family a pay link for the balance.' : ''}</div></td></tr>`;
+}
+function tfRenderInvoiceRows(pid) {
+  const body = document.getElementById('tfp-inv-body');
+  if (body) body.innerHTML = tfInvoiceTbody(pid);
+  const n = (_tfInvoices[pid] || []).length, cnt = document.getElementById('tfp-inv-count');
+  if (cnt) cnt.textContent = `${n} invoice${n === 1 ? '' : 's'}`;
+}
+async function tfLoadInvoices(pid) {
+  try {
+    const res  = await fetch(`${API_BASE}/api/coach/invoices?playerPaymentId=${encodeURIComponent(pid)}`, { headers: authH() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to load invoices');
+    _tfInvoices[pid] = data.invoices || [];
+  } catch (err) {
+    console.warn('Could not load invoices:', err.message);
+    _tfInvoices[pid] = _tfInvoices[pid] || [];
+  }
+  tfRenderInvoiceRows(pid);
+}
+async function tfInvApi(method, path, body) {
+  const res  = await fetch(`${API_BASE}/api/coach/invoices${path}`, { method, headers: authH(), body: body ? JSON.stringify(body) : undefined });
+  let data = {}; try { data = await res.json(); } catch (e) { /* empty */ }
+  if (!res.ok) { const e = new Error(data.message || `Request failed (${res.status})`); e.data = data; throw e; }
+  return data;
+}
+async function tfAfterInvoiceChange(pid, flash, highlight) {
+  await tfLoadInvoices(pid);
+  _tfInvFlash = flash; _tfInvHighlight = highlight || null;
+  tfRerenderPlayer(pid);
+}
+async function tfSendInvoice(pid, id) {
+  const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
+  if (!inv) return;
+  if (!inv.sendTo) { alert('Add an email address first (Edit → Send to).'); return; }
+  if (!confirm(`${inv.status === 'sent' ? 'Resend' : 'Send'} ${inv.number} to ${inv.sendTo}?`)) return;
+  try {
+    await tfInvApi('POST', `/${id}/send`);
+    await tfAfterInvoiceChange(pid, `${inv.number} sent to ${inv.sendTo}.`, id);
+  } catch (err) {
+    if (err.data && err.data.payUrl) {
+      try { await navigator.clipboard.writeText(err.data.payUrl); } catch (e) { /* ignore */ }
+      alert('Email isn’t set up on the server. The pay link was copied instead:\n' + err.data.payUrl);
+    } else alert(`Couldn’t send ${inv.number}: ${err.message}`);
+    tfLoadInvoices(pid);
+  }
+}
+async function tfCancelInvoice(pid, id) {
+  const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
+  if (!inv || !confirm(`Cancel ${inv.number}? The pay button in the family's email will stop working. Their balance stays the same.`)) return;
+  try {
+    await tfInvApi('POST', `/${id}/cancel`);
+    await tfAfterInvoiceChange(pid, `${inv.number} cancelled.`);
+  } catch (err) { alert(err.message); }
+}
+async function tfDeleteInvoice(pid, id) {
+  const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
+  if (!inv || !confirm(`Delete ${inv.number}?`)) return;
+  try {
+    await tfInvApi('DELETE', `/${id}`);
+    await tfAfterInvoiceChange(pid, 'Invoice deleted.');
+  } catch (err) { alert(err.message); }
 }
 function tfRerenderPlayer(pid) {
   const p = _playerPayments.find(x => x._id === pid);
@@ -3590,46 +3716,52 @@ function tfRerenderPlayer(pid) {
   const card = document.getElementById('tfp-invoicing');
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function tfDeleteInvoice(pid, id) {
-  if (!confirm('Delete this invoice?')) return;
-  tfSaveLocalInvoices(pid, tfGetLocalInvoices(pid).filter(x => x.id !== id));
-  _tfInvFlash = 'Invoice deleted.';
-  tfRerenderPlayer(pid);
-}
 function tfIsoDate(d) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function tfSetSendTo(email) {
+  document.getElementById('tf-inv-sendto').value = email;
+  document.querySelectorAll('#tf-inv-who button').forEach(b => b.classList.toggle('on', b.dataset.email === email));
 }
 async function tfOpenNewInvoice(paymentId, editId) {
   const p = _playerPayments.find(x => x._id === paymentId);
   if (!p) return;
   _tfInvPaymentId = paymentId;
-  const editing = editId ? tfGetLocalInvoices(paymentId).find(x => x.id === editId) : null;
-  _tfInvEditId = editing ? editing.id : null;
+  const editing = editId ? (_tfInvoices[paymentId] || []).find(x => x._id === editId) : null;
+  _tfInvEditId = editing ? editing._id : null;
   const fmt2 = n => '$' + (parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const balance = parseFloat(p.balance) || 0;
-  const dep = p.deposit_paid ? (parseFloat(p.deposit_amount) || 0) : 0;
+  const monthly = Array.isArray(p.payment_plan) && p.payment_plan.length > 0;
   const today = new Date(); today.setHours(0,0,0,0);
   const deadline = tfParseDate(p.payment_deadline);
   const due = (deadline && deadline >= today) ? deadline : new Date(today.getTime() + 7 * 864e5);
-
-  const created = tfGetLocalInvoices(paymentId);
-  const nos = [...document.querySelectorAll('#tfp-invoicing .tfp-inv-no')].map(e => e.textContent.trim());
-  const planCount = Math.max(0, nos.length - created.length);
-  const ini = (p.player_name || '').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('') || '?';
-  const idx = editing ? created.findIndex(x => x.id === editing.id) : created.length;
-  const invNo = 'INV-' + ini + '-' + String(planCount + idx + 1).padStart(3,'0');
+  const r = _tfCurrentRoster || {};
 
   document.getElementById('tf-inv-title-h').textContent = editing ? 'Edit invoice' : 'New invoice';
-  document.getElementById('tf-inv-sub').textContent = invNo + ' · ' + (p.player_name || 'Player');
-  document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create invoice';
+  document.getElementById('tf-inv-sub').textContent = (editing ? editing.number + ' · ' : '') + (p.player_name || 'Player') + ' · Balance ' + fmt2(balance);
+  document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create & send';
+  document.getElementById('tf-inv-draft').style.display = editing ? 'none' : '';
   const amt = document.getElementById('tf-inv-amount');
   amt.max = balance > 0 ? balance.toFixed(2) : '';
-  document.getElementById('tf-inv-name').value   = editing ? editing.title : '';
-  amt.value = editing ? Number(editing.amount).toFixed(2) : '';
-  document.getElementById('tf-inv-issue').value  = editing ? (editing.issueDate || tfIsoDate(new Date(editing.createdAt))) : tfIsoDate(today);
-  document.getElementById('tf-inv-due').value    = editing ? editing.dueDate : tfIsoDate(due);
-  document.getElementById('tf-inv-status').value = editing ? (editing.status || 'upcoming') : 'upcoming';
-  document.getElementById('tf-inv-notes').value  = editing ? (editing.notes || '') : '';
+  amt.readOnly = monthly;
+  document.getElementById('tf-inv-name').value  = editing ? editing.description : 'Remaining player fee';
+  amt.value = editing ? Number(editing.amount).toFixed(2) : balance.toFixed(2);
+  document.getElementById('tf-inv-amount-hint').textContent = monthly
+    ? 'Monthly-plan family: the invoice is for the full remaining balance. Once it’s paid, their monthly payments stop.'
+    : `Up to ${fmt2(balance)}.`;
+  const issue = editing ? tfParseDate(editing.issueDate) : today;
+  const dueD  = editing ? tfParseDate(editing.dueDate) : due;
+  document.getElementById('tf-inv-issue').value = issue ? tfIsoDate(issue) : tfIsoDate(today);
+  document.getElementById('tf-inv-due').value   = dueD ? tfIsoDate(dueD) : '';
+  document.getElementById('tf-inv-notes').value = editing ? (editing.note || '') : '';
+
+  // Send to: father → mother → player
+  const opts = [['Father', r.fatherEmail], ['Mother', r.motherEmail], ['Player', r.email]]
+    .filter(o => o[1]).filter((o, i, a) => a.findIndex(x => x[1].toLowerCase() === o[1].toLowerCase()) === i);
+  document.getElementById('tf-inv-who').innerHTML = opts.length > 1
+    ? opts.map(o => `<button type="button" data-email="${esc(o[1])}" onclick="tfSetSendTo('${esc(o[1])}')">${o[0]}</button>`).join('') : '';
+  tfSetSendTo(editing ? (editing.sendTo || '') : (opts[0] ? opts[0][1] : ''));
+
   tfInvError('');
   document.getElementById('tf-inv-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -3645,45 +3777,50 @@ function tfInvError(msg) {
   const el = document.getElementById('tf-inv-error');
   el.textContent = msg; el.classList.toggle('show', !!msg);
 }
-async function tfSubmitNewInvoice() {
+async function tfSubmitNewInvoice(send) {
   const p = _playerPayments.find(x => x._id === _tfInvPaymentId);
   if (!p) return;
   const balance = parseFloat(p.balance) || 0;
-  const title  = document.getElementById('tf-inv-name').value.trim();
+  const description = document.getElementById('tf-inv-name').value.trim();
   const amount = parseFloat(document.getElementById('tf-inv-amount').value);
   const issueDate = document.getElementById('tf-inv-issue').value;
   const dueDate = document.getElementById('tf-inv-due').value;
-  const status = document.getElementById('tf-inv-status').value || 'upcoming';
-  const notes  = document.getElementById('tf-inv-notes').value.trim();
-  if (!title)                          return tfInvError('Please enter a description.');
+  const sendTo = document.getElementById('tf-inv-sendto').value.trim();
+  const note   = document.getElementById('tf-inv-notes').value.trim();
+  if (!description)                    return tfInvError('Please enter a description.');
   if (!issueDate)                      return tfInvError('Please choose an issue date.');
   if (!dueDate)                        return tfInvError('Please choose a due date.');
   if (dueDate < issueDate)             return tfInvError("The due date can't be before the issue date.");
   if (!(amount > 0))                   return tfInvError('Please enter an amount greater than $0.');
   if (amount > balance + 0.001)        return tfInvError(`The amount can't be more than the balance due ($${balance.toFixed(2)}).`);
+  if (sendTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sendTo)) return tfInvError('That email address doesn’t look right.');
+  if (send && !_tfInvEditId && !sendTo) return tfInvError('Add an email address to send the invoice to.');
   tfInvError('');
 
-  const list = tfGetLocalInvoices(p._id);
-  const data = { title, amount: Math.round(amount * 100) / 100, issueDate, dueDate, status, notes };
-  let id;
-  if (_tfInvEditId) {
-    const inv = list.find(x => x.id === _tfInvEditId);
-    if (inv) Object.assign(inv, data, { updatedAt: new Date().toISOString() });
-    id = _tfInvEditId;
-    _tfInvFlash = 'Invoice updated.';
-  } else {
-    id = 'inv' + Date.now();
-    list.push(Object.assign({ id, createdAt: new Date().toISOString() }, data));
-    _tfInvFlash = 'Invoice created.';
-  }
-  tfSaveLocalInvoices(p._id, list);
-  _tfInvHighlight = id;
-  tfCloseNewInvoice();
-  const pid = p._id, flash = _tfInvFlash, hl = _tfInvHighlight;
-  const prof = document.getElementById('tf-player-view');
-  if (prof) {
-    _tfInvFlash = flash; _tfInvHighlight = hl;
-    tfRerenderPlayer(pid);
+  const payload = { description, amount: Math.round(amount * 100) / 100, issueDate: tfLabelDate(issueDate), dueDate: tfLabelDate(dueDate), note, sendTo };
+  const btns = ['tf-inv-submit', 'tf-inv-draft'].map(id => document.getElementById(id));
+  const label = btns[0].textContent;
+  btns.forEach(b => b.disabled = true);
+  btns[0].textContent = _tfInvEditId ? 'Saving…' : (send ? 'Sending…' : 'Saving…');
+  const pid = p._id;
+  try {
+    let flash, id;
+    if (_tfInvEditId) {
+      const data = await tfInvApi('PUT', `/${_tfInvEditId}`, payload);
+      id = _tfInvEditId; flash = `${data.invoice.number} updated.`;
+    } else {
+      const data = await tfInvApi('POST', '', Object.assign({ playerPaymentId: pid, send: !!send }, payload));
+      id = data.invoice._id;
+      if (!send) flash = `${data.invoice.number} saved as a draft.`;
+      else if (data.emailed) flash = `${data.invoice.number} sent to ${data.invoice.sendTo}${data.invoice.provider === 'ghl' ? ' via GHL' : ''}.`;
+      else flash = `${data.invoice.number} saved as a draft — it couldn’t be sent${data.error ? ': ' + data.error : ''}.`;
+    }
+    btns.forEach(b => b.disabled = false); btns[0].textContent = label;
+    tfCloseNewInvoice();
+    await tfAfterInvoiceChange(pid, flash, id);
+  } catch (err) {
+    btns.forEach(b => b.disabled = false); btns[0].textContent = label;
+    tfInvError(err.message);
   }
 }
 
