@@ -3597,12 +3597,13 @@ async function tfDeleteNote(paymentId, noteId) {
 
 
 /* ── Invoices (player profile → Invoicing) ──
-   Stored on the backend (/api/coach/invoices). When GHL is configured on the backend,
-   GHL creates and emails the invoice; the family pays there and a GHL workflow updates
+   Stored on the backend (/api/coach/invoices). GHL creates and emails every invoice; the family pays there and a GHL workflow updates
    the balance + payment history. An invoice is also created automatically after a
    deposit-only registration (shown with an "Auto" tag). */
 let _tfInvPaymentId = null, _tfInvEditId = null, _tfInvFlash = '', _tfInvHighlight = null, _tfCurrentRoster = {};
 const _tfInvoices = {};      // paymentId -> invoices from the backend
+// Invoice number shown to the coach = GHL's number (INV-000048) once the invoice exists in GHL
+const tfInvLabel = inv => inv.ghlInvoiceNumber || inv.number;
 const TF_INV_ST = { draft:['Draft','tf-b-none'], sent:['Sent','tf-b-partial'], paid:['Paid','tf-b-paid'], cancelled:['Cancelled','tf-b-unpaid'] };
 
 function tfLabelDate(iso) {           // "2026-12-03" -> "December 3, 2026" (format used everywhere in the backend)
@@ -3620,7 +3621,7 @@ function tfInvoiceTbody(pid) {
     const due = tfParseDate(inv.dueDate);
     const overdue = inv.status === 'sent' && due && due < today;
     const lockedInGhl = inv.provider === 'ghl' && inv.ghlInvoiceId;
-    const meta = [inv.sendTo, inv.provider === 'ghl' ? ('via GHL' + (inv.ghlInvoiceNumber ? ' #' + inv.ghlInvoiceNumber : '')) : '',
+    const meta = [inv.sendTo, inv.provider === 'ghl' ? 'via GHL' : '',
       inv.status === 'paid' && inv.paidAt ? 'Paid ' + tfFmtDate(inv.paidAt) : ''].filter(Boolean).join(' · ');
     const btn = (label, fn, dis) => `<button type="button" class="tfp-mini" ${dis ? 'disabled' : ''} onclick="${fn}">${label}</button>`;
     const acts = [
@@ -3632,7 +3633,7 @@ function tfInvoiceTbody(pid) {
     ].join('');
     return `<tr class="${inv._id === _tfInvHighlight ? 'tfp-inv-new' : ''}">
       <td><div class="tfp-inv-desc">${esc(inv.description)}${inv.autoCreated ? '<span class="tfp-inv-tag" title="Created automatically after registration">AUTO</span>' : ''}</div>
-        <div class="tfp-inv-no">${esc(inv.number)}</div>
+        <div class="tfp-inv-no">${inv.ghlInvoiceNumber ? esc(inv.ghlInvoiceNumber) : (inv.provider === 'ghl' ? 'Number assigned when sent' : esc(inv.number))}</div>
         ${meta ? `<div class="tfp-inv-meta">${esc(meta)}</div>` : ''}
         ${inv.lastError && live ? `<div class="tfp-inv-err">⚠ ${esc(inv.lastError)}</div>` : ''}</td>
       <td class="tfp-muted">${esc(tfFmtDate(inv.issueDate || inv.createdAt))}</td>
@@ -3678,29 +3679,26 @@ async function tfSendInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
   if (!inv) return;
   if (!inv.sendTo) { alert('Add an email address first (Edit → Send to).'); return; }
-  if (!confirm(`${inv.status === 'sent' ? 'Resend' : 'Send'} ${inv.number} to ${inv.sendTo}?`)) return;
+  if (!confirm(`${inv.status === 'sent' ? 'Resend' : 'Send'} this invoice to ${inv.sendTo}?`)) return;
   try {
     await tfInvApi('POST', `/${id}/send`);
-    await tfAfterInvoiceChange(pid, `${inv.number} sent to ${inv.sendTo}.`, id);
+    await tfAfterInvoiceChange(pid, `Invoice sent to ${inv.sendTo}.`, id);
   } catch (err) {
-    if (err.data && err.data.payUrl) {
-      try { await navigator.clipboard.writeText(err.data.payUrl); } catch (e) { /* ignore */ }
-      alert('Email isn’t set up on the server. The pay link was copied instead:\n' + err.data.payUrl);
-    } else alert(`Couldn’t send ${inv.number}: ${err.message}`);
+    alert(`Couldn’t send the invoice: ${err.message}`);
     tfLoadInvoices(pid);
   }
 }
 async function tfCancelInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
-  if (!inv || !confirm(`Cancel ${inv.number}? The pay button in the family's email will stop working. Their balance stays the same.`)) return;
+  if (!inv || !confirm(`Cancel ${tfInvLabel(inv)}? The pay button in the family's email will stop working. Their balance stays the same.`)) return;
   try {
     await tfInvApi('POST', `/${id}/cancel`);
-    await tfAfterInvoiceChange(pid, `${inv.number} cancelled.`);
+    await tfAfterInvoiceChange(pid, `${tfInvLabel(inv)} cancelled.`);
   } catch (err) { alert(err.message); }
 }
 async function tfDeleteInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
-  if (!inv || !confirm(`Delete ${inv.number}?`)) return;
+  if (!inv || !confirm(`Delete ${tfInvLabel(inv)}?`)) return;
   try {
     await tfInvApi('DELETE', `/${id}`);
     await tfAfterInvoiceChange(pid, 'Invoice deleted.');
@@ -3738,7 +3736,7 @@ async function tfOpenNewInvoice(paymentId, editId) {
   const r = _tfCurrentRoster || {};
 
   document.getElementById('tf-inv-title-h').textContent = editing ? 'Edit invoice' : 'New invoice';
-  document.getElementById('tf-inv-sub').textContent = (editing ? editing.number + ' · ' : '') + (p.player_name || 'Player') + ' · Balance ' + fmt2(balance);
+  document.getElementById('tf-inv-sub').textContent = (editing ? tfInvLabel(editing) + ' · ' : '') + (p.player_name || 'Player') + ' · Balance ' + fmt2(balance);
   document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create & send';
   document.getElementById('tf-inv-draft').style.display = editing ? 'none' : '';
   const amt = document.getElementById('tf-inv-amount');
@@ -3807,13 +3805,13 @@ async function tfSubmitNewInvoice(send) {
     let flash, id;
     if (_tfInvEditId) {
       const data = await tfInvApi('PUT', `/${_tfInvEditId}`, payload);
-      id = _tfInvEditId; flash = `${data.invoice.number} updated.`;
+      id = _tfInvEditId; flash = 'Invoice updated.';
     } else {
       const data = await tfInvApi('POST', '', Object.assign({ playerPaymentId: pid, send: !!send }, payload));
       id = data.invoice._id;
-      if (!send) flash = `${data.invoice.number} saved as a draft.`;
-      else if (data.emailed) flash = `${data.invoice.number} sent to ${data.invoice.sendTo}${data.invoice.provider === 'ghl' ? ' via GHL' : ''}.`;
-      else flash = `${data.invoice.number} saved as a draft — it couldn’t be sent${data.error ? ': ' + data.error : ''}.`;
+      if (!send) flash = 'Invoice saved as a draft.';
+      else if (data.emailed) flash = `${tfInvLabel(data.invoice)} sent to ${data.invoice.sendTo}${data.invoice.provider === 'ghl' ? ' via GHL' : ''}.`;
+      else flash = `Invoice saved as a draft — it couldn’t be sent${data.error ? ': ' + data.error : ''}.`;
     }
     btns.forEach(b => b.disabled = false); btns[0].textContent = label;
     tfCloseNewInvoice();
