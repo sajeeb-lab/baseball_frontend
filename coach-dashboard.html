@@ -3744,7 +3744,7 @@ async function tfOpenNewInvoice(paymentId, editId) {
   const amt = document.getElementById('tf-inv-amount');
   amt.max = balance > 0 ? balance.toFixed(2) : '';
   amt.readOnly = monthly;
-  document.getElementById('tf-inv-name').value  = editing ? editing.description : 'Remaining player fee';
+  document.getElementById('tf-inv-name').value  = editing ? editing.description : 'Ambassadors Baseball Team Registration Due Payment';
   amt.value = editing ? Number(editing.amount).toFixed(2) : balance.toFixed(2);
   document.getElementById('tf-inv-amount-hint').textContent = monthly
     ? 'Monthly-plan family: the invoice is for the full remaining balance. Once it’s paid, their monthly payments stop.'
