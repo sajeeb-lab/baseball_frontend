@@ -3619,7 +3619,12 @@ function tfInvoiceTbody(pid) {
     const st = TF_INV_ST[inv.status] || TF_INV_ST.draft;
     const live = inv.status === 'draft' || inv.status === 'sent';
     const due = tfParseDate(inv.dueDate);
-    const overdue = inv.status === 'sent' && due && due < today;
+    // Monthly instalment invoice: overdue when the next unpaid instalment is past due
+    const plan = Array.isArray(inv.paymentSchedule) ? inv.paymentSchedule : [];
+    const paidSoFar = parseFloat(inv.paidAmount) || 0;
+    let nextDue = null, covered = 0;
+    for (const it of plan) { covered += parseFloat(it.amount) || 0; if (covered > paidSoFar + 0.009) { nextDue = tfParseDate(it.dueDate); break; } }
+    const overdue = inv.status === 'sent' && (plan.length > 1 ? (nextDue && nextDue < today) : (due && due < today));
     const lockedInGhl = inv.provider === 'ghl' && inv.ghlInvoiceId;
     const meta = [inv.sendTo, inv.provider === 'ghl' ? 'via GHL' : '',
       inv.status === 'paid' && inv.paidAt ? 'Paid ' + tfFmtDate(inv.paidAt) : ''].filter(Boolean).join(' · ');
@@ -3627,7 +3632,7 @@ function tfInvoiceTbody(pid) {
     const acts = [
       live && balance > 0 ? btn(inv.status === 'sent' ? 'Resend' : 'Send', `tfSendInvoice('${pid}','${inv._id}')`) : '',
       live && !lockedInGhl ? btn('Edit', `tfOpenNewInvoice('${pid}','${inv._id}')`) : '',
-      inv.status === 'sent' ? btn('Cancel', `tfCancelInvoice('${pid}','${inv._id}')`) : '',
+      inv.status === 'sent' && !(parseFloat(inv.paidAmount) > 0) ? btn('Cancel', `tfCancelInvoice('${pid}','${inv._id}')`) : '',   // partly paid → can't cancel
       inv.status === 'draft' || inv.status === 'cancelled' ? btn('Delete', `tfDeleteInvoice('${pid}','${inv._id}')`) : '',
       inv.status === 'paid' && inv.receiptUrl ? `<a class="tfp-mini" href="${esc(inv.receiptUrl)}" target="_blank" rel="noopener">Receipt</a>` : '',
     ].join('');
@@ -3635,10 +3640,11 @@ function tfInvoiceTbody(pid) {
       <td><div class="tfp-inv-desc">${esc(inv.description)}${inv.autoCreated ? '<span class="tfp-inv-tag" title="Created automatically after registration">AUTO</span>' : ''}</div>
         <div class="tfp-inv-no">${inv.ghlInvoiceNumber ? esc(inv.ghlInvoiceNumber) : (inv.provider === 'ghl' ? 'Number assigned when sent' : esc(inv.number))}</div>
         ${meta ? `<div class="tfp-inv-meta">${esc(meta)}</div>` : ''}
+        ${plan.length > 1 ? `<div class="tfp-inv-meta">${plan.length} monthly payments: ${plan.map(it => `${fmt2(it.amount)} ${esc(tfFmtDate(it.dueDate))}`).join(' · ')}</div>` : ''}
         ${inv.lastError && live ? `<div class="tfp-inv-err">⚠ ${esc(inv.lastError)}</div>` : ''}</td>
       <td class="tfp-muted">${esc(tfFmtDate(inv.issueDate || inv.createdAt))}</td>
       <td><b>${esc(tfFmtDate(inv.dueDate))}</b>${overdue ? '<div class="tfp-inv-err">Overdue</div>' : ''}</td>
-      <td class="tfp-amt">${fmt2(inv.status === 'paid' ? inv.paidAmount : inv.amount)}</td>
+      <td class="tfp-amt">${fmt2(inv.status === 'paid' ? inv.paidAmount : inv.amount)}${inv.status !== 'paid' && paidSoFar > 0 ? `<div class="tfp-inv-meta">Paid ${fmt2(paidSoFar)}</div>` : ''}</td>
       <td><span class="tf-badge ${st[1]}">${st[0]}</span>${inv.status === 'paid' && inv.paidOverdue ? `<div class="tfp-late" style="font-size:12px">${inv.daysOverdue} day${inv.daysOverdue===1?'':'s'} late</div>` : ''}</td>
       <td class="tfp-inv-act">${acts}</td></tr>`;
   }).join('');
