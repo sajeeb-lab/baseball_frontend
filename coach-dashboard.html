@@ -719,6 +719,32 @@ input[type="file"].hidden-file{display:none}
 #tf-inv-overlay .tf-im-save.alt{background:#fff;border:1px solid #dfe4ec;color:#0f172a}
 #tf-inv-overlay .tf-im-save.alt:hover{background:#eef1f5}
 #tf-inv-overlay .tf-im-input[readonly]{background:#f4f6f9;color:#5a6a7a}
+#tf-inv-overlay .tf-im-note{display:none;margin-bottom:16px;padding:10px 12px;border-radius:8px;background:#fff8eb;border:1px solid #f5dca8;color:#8a5a00;font-size:13px;line-height:1.45}
+#tf-inv-overlay .tf-im-note.show{display:block}
+#tf-inv-overlay .tf-im-save:disabled,#tf-inv-overlay .tf-im-cancel:disabled{opacity:.6;cursor:default}
+/* Confirm → loading → result dialog (replaces the browser's confirm()/alert() for invoices) */
+#tf-cfm-overlay{z-index:1100}
+#tf-cfm-overlay .tf-cfm{max-width:440px;border-radius:14px;text-align:center}
+#tf-cfm-overlay .tf-cfm-body{padding:30px 28px 22px}
+#tf-cfm-overlay .tf-cfm-icon{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#e8edfc;color:#1d3fc6}
+#tf-cfm-overlay .tf-cfm-icon svg{width:26px;height:26px}
+#tf-cfm-overlay .tf-cfm-icon.ok{background:#e7f6ec;color:#16a34a;animation:tfCfmPop .3s ease}
+#tf-cfm-overlay .tf-cfm-icon.err{background:#fdecef;color:#c8102e}
+#tf-cfm-overlay .tf-cfm-icon.warn{background:#fff4e0;color:#b45309}
+#tf-cfm-overlay .tf-cfm-spin{width:30px;height:30px;border:3px solid #c9d3f5;border-top-color:#1d3fc6;border-radius:50%;animation:spin .8s linear infinite}
+#tf-cfm-overlay h3{font-family:'Oswald',sans-serif;font-weight:700;font-size:21px;letter-spacing:.03em;text-transform:uppercase;color:#0f172a;margin:0 0 8px}
+#tf-cfm-overlay .tf-cfm-msg{font-family:'Open Sans',sans-serif;font-size:14.5px;line-height:1.55;color:#5b6576;word-break:break-word}
+#tf-cfm-overlay .tf-cfm-msg b{color:#0f172a}
+#tf-cfm-overlay .tf-cfm-foot{display:flex;justify-content:center;gap:10px;padding:0 28px 26px}
+#tf-cfm-overlay .tf-cfm-foot button{min-width:120px;height:44px;padding:0 22px;border-radius:8px;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#tf-cfm-overlay .tf-cfm-no{background:#fff;border:1px solid #dfe4ec;color:#0f172a}
+#tf-cfm-overlay .tf-cfm-no:hover{background:#eef1f5}
+#tf-cfm-overlay .tf-cfm-yes{background:#0f172a;border:1px solid #0f172a;color:#fff}
+#tf-cfm-overlay .tf-cfm-yes:hover{background:#1e293b}
+#tf-cfm-overlay .tf-cfm-yes.danger{background:#c8102e;border-color:#c8102e}
+#tf-cfm-overlay .tf-cfm-yes.danger:hover{background:#a50d26}
+.tf-cfm-inline-spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes tfCfmPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 #panel-financials .tfp-empty{padding:18px 20px;text-align:center;color:var(--tf-sub);font-size:14px}
 @media(max-width:1000px){#panel-financials .tfp-grid{grid-template-columns:1fr}#panel-financials .tfp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#panel-financials .tfp-stats{grid-template-columns:1fr}#panel-financials .tfp-head{padding:18px}#panel-financials .tfp-name{font-size:24px}#panel-financials .tfp-hero h1{font-size:26px}#panel-financials .tfp-actions{width:100%}#panel-financials .tfp-abtn{flex:1;justify-content:center}}
@@ -1488,6 +1514,7 @@ function renderDashboard(coach){
           </div>
           <div class="tf-im-body">
             <div class="tf-inv-error" id="tf-inv-error"></div>
+            <div class="tf-im-note" id="tf-inv-edit-note"></div>
             <div class="tf-im-field">
               <label class="tf-im-label" for="tf-inv-name">Description</label>
               <input class="tf-im-input" id="tf-inv-name" type="text" maxlength="100" placeholder="e.g. Tournament fee — Fall World Series">
@@ -1521,6 +1548,21 @@ function renderDashboard(coach){
             <button type="button" class="tf-im-cancel" id="tf-inv-cancel" onclick="tfCloseNewInvoice()">Cancel</button>
             <button type="button" class="tf-im-save alt" id="tf-inv-draft" onclick="tfSubmitNewInvoice(false)">Save draft</button>
             <button type="button" class="tf-im-save" id="tf-inv-submit" onclick="tfSubmitNewInvoice(true)">Create &amp; send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVOICE CONFIRM / RESULT DIALOG -->
+      <div class="edit-overlay" id="tf-cfm-overlay" role="dialog" aria-modal="true" aria-labelledby="tf-cfm-title">
+        <div class="edit-modal tf-cfm">
+          <div class="tf-cfm-body">
+            <div class="tf-cfm-icon" id="tf-cfm-icon"></div>
+            <h3 id="tf-cfm-title"></h3>
+            <div class="tf-cfm-msg" id="tf-cfm-msg"></div>
+          </div>
+          <div class="tf-cfm-foot">
+            <button type="button" class="tf-cfm-no" id="tf-cfm-no">Cancel</button>
+            <button type="button" class="tf-cfm-yes" id="tf-cfm-yes">OK</button>
           </div>
         </div>
       </div>
@@ -3631,7 +3673,7 @@ function tfInvoiceTbody(pid) {
     const btn = (label, fn, dis) => `<button type="button" class="tfp-mini" ${dis ? 'disabled' : ''} onclick="${fn}">${label}</button>`;
     const acts = [
       live && balance > 0 ? btn(inv.status === 'sent' ? 'Resend' : 'Send', `tfSendInvoice('${pid}','${inv._id}')`) : '',
-      live && !lockedInGhl ? btn('Edit', `tfOpenNewInvoice('${pid}','${inv._id}')`) : '',
+      live && !(paidSoFar > 0) ? btn('Edit', `tfOpenNewInvoice('${pid}','${inv._id}')`) : '',   // any unpaid invoice; partly paid → locked
       inv.status === 'sent' && !(parseFloat(inv.paidAmount) > 0) ? btn('Cancel', `tfCancelInvoice('${pid}','${inv._id}')`) : '',   // partly paid → can't cancel
       inv.status === 'draft' || inv.status === 'cancelled' ? btn('Delete', `tfDeleteInvoice('${pid}','${inv._id}')`) : '',
       inv.status === 'paid' && inv.receiptUrl ? `<a class="tfp-mini" href="${esc(inv.receiptUrl)}" target="_blank" rel="noopener">Receipt</a>` : '',
@@ -3681,34 +3723,130 @@ async function tfAfterInvoiceChange(pid, flash, highlight) {
   _tfInvFlash = flash; _tfInvHighlight = highlight || null;
   tfRerenderPlayer(pid);
 }
+/* ── In-page dialog: confirm → spinner while working → success / error ──
+   tfDialog({ title, html, okLabel, cancelLabel, danger, icon, action })
+   - action: async () => ({ title, html })  → runs after OK with a spinner, then shows that success message
+   - no action → plain confirm; resolves true/false
+   - cancelLabel: null → single-button message (alert replacement) */
+const TF_ICONS = {
+  send:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  ok:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+  err:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9.5"/></svg>',
+  warn:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+};
+let _tfDlgBusy = false, _tfDlgDone = null;
+function tfDialog(o) {
+  const ov = document.getElementById('tf-cfm-overlay');
+  if (ov.parentNode !== document.body) document.body.appendChild(ov);   // never trapped inside a hidden/transformed panel
+  const icon = document.getElementById('tf-cfm-icon'), title = document.getElementById('tf-cfm-title'), msg = document.getElementById('tf-cfm-msg');
+  const yes = document.getElementById('tf-cfm-yes'), no = document.getElementById('tf-cfm-no');
+  const setIcon = (kind, cls) => { icon.className = 'tf-cfm-icon' + (cls ? ' ' + cls : ''); icon.innerHTML = kind === 'spin' ? '<div class="tf-cfm-spin"></div>' : (TF_ICONS[kind] || ''); };
+  const show = (t, h) => { title.textContent = t; msg.innerHTML = h; };
+  const buttons = (yesLabel, noLabel, danger) => {
+    yes.textContent = yesLabel; yes.disabled = false; yes.style.display = yesLabel ? '' : 'none';
+    yes.classList.toggle('danger', !!danger);
+    no.textContent = noLabel || ''; no.disabled = false; no.style.display = noLabel ? '' : 'none';
+  };
+  return new Promise(resolve => {
+    const close = val => {
+      if (_tfDlgBusy) return;
+      ov.classList.remove('open');
+      if (!document.getElementById('tf-inv-overlay').classList.contains('open')) document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+      _tfDlgDone = null;
+      resolve(val);
+    };
+    const onKey = e => { if (e.key === 'Escape') close(false); if (e.key === 'Enter' && yes.style.display !== 'none' && !yes.disabled) yes.click(); };
+    _tfDlgDone = close;
+
+    setIcon(o.icon || 'send', o.iconCls || '');
+    show(o.title, o.html);
+    buttons(o.okLabel || 'OK', o.cancelLabel === null ? '' : (o.cancelLabel || 'Cancel'), o.danger);
+    no.onclick = () => close(false);
+    ov.onclick = e => { if (e.target === ov) close(false); };
+    yes.onclick = async () => {
+      if (!o.action || o._finished) return close(true);
+      _tfDlgBusy = true;
+      setIcon('spin');
+      show(o.busyTitle || 'Please wait…', o.busyHtml || '');
+      yes.style.display = 'none'; no.style.display = 'none';
+      try {
+        const r = await o.action();
+        _tfDlgBusy = false; o._finished = true;
+        setIcon('ok', 'ok');
+        show(r.title, r.html);
+        buttons('Done', '');
+        yes.onclick = () => close(true);
+      } catch (err) {
+        _tfDlgBusy = false; o._finished = true;
+        setIcon('err', 'err');
+        show(o.errorTitle || 'Something went wrong', esc(err.message || String(err)));
+        buttons('Close', '');
+        yes.onclick = () => close(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => yes.focus(), 60);
+  });
+}
+const tfNotice = (title, html, icon = 'warn', iconCls = 'warn') => tfDialog({ title, html, icon, iconCls, okLabel: 'OK', cancelLabel: null });
+
 async function tfSendInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
   if (!inv) return;
-  if (!inv.sendTo) { alert('Add an email address first (Edit → Send to).'); return; }
-  if (!confirm(`${inv.status === 'sent' ? 'Resend' : 'Send'} this invoice to ${inv.sendTo}?`)) return;
-  try {
-    await tfInvApi('POST', `/${id}/send`);
-    await tfAfterInvoiceChange(pid, `Invoice sent to ${inv.sendTo}.`, id);
-  } catch (err) {
-    alert(`Couldn’t send the invoice: ${err.message}`);
-    tfLoadInvoices(pid);
+  if (!inv.sendTo) {
+    const go = await tfDialog({ title: 'No email address', html: 'Add an email address to this invoice before sending it.', icon: 'warn', iconCls: 'warn', okLabel: 'Edit invoice' });
+    if (go) tfOpenNewInvoice(pid, id);
+    return;
   }
+  const resend = inv.status === 'sent';
+  const verb = resend ? 'Resend' : 'Send';
+  let sent = false;
+  await tfDialog({
+    title: `${verb} invoice?`,
+    html: `${verb} <b>${esc(tfInvLabel(inv))}</b> to <b>${esc(inv.sendTo)}</b>?`,
+    okLabel: verb,
+    busyTitle: resend ? 'Resending…' : 'Sending…',
+    busyHtml: `Sending the invoice to <b>${esc(inv.sendTo)}</b>`,
+    errorTitle: 'Invoice not sent',
+    action: async () => {
+      const data = await tfInvApi('POST', `/${id}/send`);
+      sent = true;
+      const to = (data.invoice && data.invoice.sendTo) || inv.sendTo;
+      return { title: resend ? 'Invoice resent' : 'Invoice sent', html: `Invoice sent to <b>${esc(to)}</b> successfully.` };
+    },
+  });
+  if (sent) await tfAfterInvoiceChange(pid, `Invoice sent to ${inv.sendTo}.`, id);
+  else tfLoadInvoices(pid);   // refresh to show any error saved on the invoice
 }
 async function tfCancelInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
-  if (!inv || !confirm(`Cancel ${tfInvLabel(inv)}? The pay button in the family's email will stop working. Their balance stays the same.`)) return;
-  try {
-    await tfInvApi('POST', `/${id}/cancel`);
-    await tfAfterInvoiceChange(pid, `${tfInvLabel(inv)} cancelled.`);
-  } catch (err) { alert(err.message); }
+  if (!inv) return;
+  let done = false;
+  await tfDialog({
+    title: 'Cancel invoice?',
+    html: `Cancel <b>${esc(tfInvLabel(inv))}</b>? The pay button in the family's email will stop working. Their balance stays the same.`,
+    okLabel: 'Cancel invoice', cancelLabel: 'Keep it', danger: true, icon: 'warn', iconCls: 'warn',
+    busyTitle: 'Cancelling…', errorTitle: 'Couldn’t cancel',
+    action: async () => { await tfInvApi('POST', `/${id}/cancel`); done = true; return { title: 'Invoice cancelled', html: `<b>${esc(tfInvLabel(inv))}</b> was cancelled.` }; },
+  });
+  if (done) await tfAfterInvoiceChange(pid, `${tfInvLabel(inv)} cancelled.`);
 }
 async function tfDeleteInvoice(pid, id) {
   const inv = (_tfInvoices[pid] || []).find(x => x._id === id);
-  if (!inv || !confirm(`Delete ${tfInvLabel(inv)}?`)) return;
-  try {
-    await tfInvApi('DELETE', `/${id}`);
-    await tfAfterInvoiceChange(pid, 'Invoice deleted.');
-  } catch (err) { alert(err.message); }
+  if (!inv) return;
+  let done = false;
+  await tfDialog({
+    title: 'Delete invoice?',
+    html: `Delete <b>${esc(tfInvLabel(inv))}</b>? This can’t be undone.`,
+    okLabel: 'Delete', danger: true, icon: 'trash', iconCls: 'err',
+    busyTitle: 'Deleting…', errorTitle: 'Couldn’t delete',
+    action: async () => { await tfInvApi('DELETE', `/${id}`); done = true; return { title: 'Invoice deleted', html: `<b>${esc(tfInvLabel(inv))}</b> was deleted.` }; },
+  });
+  if (done) await tfAfterInvoiceChange(pid, 'Invoice deleted.');
 }
 function tfRerenderPlayer(pid) {
   const p = _playerPayments.find(x => x._id === pid);
@@ -3743,8 +3881,17 @@ async function tfOpenNewInvoice(paymentId, editId) {
 
   document.getElementById('tf-inv-title-h').textContent = editing ? 'Edit invoice' : 'New invoice';
   document.getElementById('tf-inv-sub').textContent = (editing ? tfInvLabel(editing) + ' · ' : '') + (p.player_name || 'Player') + ' · Balance ' + fmt2(balance);
-  document.getElementById('tf-inv-submit').textContent = editing ? 'Save changes' : 'Create & send';
-  document.getElementById('tf-inv-draft').style.display = editing ? 'none' : '';
+  // New: Save draft / Create & send · Edit draft: Save changes / Save & send · Edit sent: Save & resend only
+  const editingSent = !!(editing && (editing.status === 'sent' || editing.ghlInvoiceId));
+  document.getElementById('tf-inv-submit').textContent = !editing ? 'Create & send' : (editingSent ? 'Save & resend' : 'Save & send');
+  const draftBtn = document.getElementById('tf-inv-draft');
+  draftBtn.textContent = editing ? 'Save changes' : 'Save draft';
+  draftBtn.style.display = editingSent ? 'none' : '';
+  const note = document.getElementById('tf-inv-edit-note');
+  note.textContent = editingSent
+    ? `Saving replaces ${tfInvLabel(editing)}: the old invoice is voided (its pay button stops working) and the family is emailed an updated invoice with a new number.`
+    : '';
+  note.classList.toggle('show', editingSent);
   const amt = document.getElementById('tf-inv-amount');
   amt.max = balance > 0 ? balance.toFixed(2) : '';
   amt.readOnly = monthly;
@@ -3798,32 +3945,41 @@ async function tfSubmitNewInvoice(send) {
   if (!(amount > 0))                   return tfInvError('Please enter an amount greater than $0.');
   if (amount > balance + 0.001)        return tfInvError(`The amount can't be more than the balance due ($${balance.toFixed(2)}).`);
   if (sendTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sendTo)) return tfInvError('That email address doesn’t look right.');
-  if (send && !_tfInvEditId && !sendTo) return tfInvError('Add an email address to send the invoice to.');
+  if (send && !sendTo) return tfInvError('Add an email address to send the invoice to.');
   tfInvError('');
 
   const payload = { description, amount: Math.round(amount * 100) / 100, issueDate: tfLabelDate(issueDate), dueDate: tfLabelDate(dueDate), note, sendTo };
-  const btns = ['tf-inv-submit', 'tf-inv-draft'].map(id => document.getElementById(id));
-  const label = btns[0].textContent;
+  const btns = ['tf-inv-submit', 'tf-inv-draft', 'tf-inv-cancel'].map(id => document.getElementById(id));
+  const clicked = btns[send ? 0 : 1];
+  const label = clicked.textContent;
   btns.forEach(b => b.disabled = true);
-  btns[0].textContent = _tfInvEditId ? 'Saving…' : (send ? 'Sending…' : 'Saving…');
+  clicked.innerHTML = `<span class="tf-cfm-inline-spin"></span>${send ? 'Sending…' : 'Saving…'}`;
+  const restore = () => { btns.forEach(b => b.disabled = false); clicked.textContent = label; };
   const pid = p._id;
   try {
-    let flash, id;
+    let data, flash, id;
     if (_tfInvEditId) {
-      const data = await tfInvApi('PUT', `/${_tfInvEditId}`, payload);
-      id = _tfInvEditId; flash = 'Invoice updated.';
+      data = await tfInvApi('PUT', `/${_tfInvEditId}`, Object.assign({ send: !!send }, payload));
+      id = _tfInvEditId;
     } else {
-      const data = await tfInvApi('POST', '', Object.assign({ playerPaymentId: pid, send: !!send }, payload));
+      data = await tfInvApi('POST', '', Object.assign({ playerPaymentId: pid, send: !!send }, payload));
       id = data.invoice._id;
-      if (!send) flash = 'Invoice saved as a draft.';
-      else if (data.emailed) flash = `${tfInvLabel(data.invoice)} sent to ${data.invoice.sendTo}${data.invoice.provider === 'ghl' ? ' via GHL' : ''}.`;
-      else flash = `Invoice saved as a draft — it couldn’t be sent${data.error ? ': ' + data.error : ''}.`;
     }
-    btns.forEach(b => b.disabled = false); btns[0].textContent = label;
+    const inv = data.invoice || {};
+    if (!send) flash = _tfInvEditId ? 'Invoice updated.' : 'Invoice saved as a draft.';
+    else if (data.emailed) flash = `${tfInvLabel(inv)} sent to ${inv.sendTo}.`;
+    else flash = `Invoice saved as a draft — it couldn’t be sent${data.error ? ': ' + data.error : ''}.`;
+    restore();
     tfCloseNewInvoice();
     await tfAfterInvoiceChange(pid, flash, id);
+    if (send && data.emailed) {
+      tfDialog({ title: _tfInvEditId ? 'Invoice updated & sent' : 'Invoice sent', icon: 'ok', iconCls: 'ok', okLabel: 'Done', cancelLabel: null,
+        html: `Invoice sent to <b>${esc(inv.sendTo)}</b> successfully.` });
+    } else if (send) {
+      tfNotice('Saved, but not sent', `Your changes were saved, but the invoice couldn’t be sent${data.error ? ': ' + esc(data.error) : '.'} Press <b>Send</b> to try again.`, 'err', 'err');
+    }
   } catch (err) {
-    btns.forEach(b => b.disabled = false); btns[0].textContent = label;
+    restore();
     tfInvError(err.message);
   }
 }
