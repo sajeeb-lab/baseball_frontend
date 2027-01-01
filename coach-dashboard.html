@@ -1502,6 +1502,103 @@ body .cp-sa-body .msg:empty { display: none; }
 body .cp-sa-body .field-input { height: 42px; }
 body .cp-sa-body .save-btn.cp-sa-btn { width: 100%; justify-content: center; margin: 0; height: 44px; }
 
+/* Assistant Coaches (design: People → Assistant Coaches) */
+.cp-asst { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+body .cp-asst-card { min-width: 0; }
+.cp-asst-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cp-asst-pill { font-family: 'Noto Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; background: #eef1f5; color: #5b6678; padding: 3px 8px; border-radius: 10px; }
+.cp-asst-pill.on { background: #e6f6ec; color: #15803d; }
+body .cp-asst-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.cp-asst-photo { display: flex; align-items: center; gap: 14px; }
+body .cp-asst .asst-photo-preview { width: 60px; height: 60px; border-radius: 50%; background: #e8ecf3; border: 2px dashed #c3cbd8; display: grid; place-items: center; color: #8b95a6; flex: none; overflow: hidden; }
+body .cp-asst .asst-photo-preview:has(img) { border: 0; }
+body .cp-asst .asst-photo-preview svg { width: 24px; height: 24px; }
+.cp-asst-photo-r { display: flex; flex-direction: column; gap: 6px; }
+body .cp-asst .photo-edit-btn.edit { background: #fff; color: #0b1628; border: 1px solid #cfd6e1; }
+body .cp-asst .photo-edit-btn.edit:hover { border-color: #0b1628; background: #fff; }
+.cp-asst-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .cp-asst-grid { grid-template-columns: 1fr; } }
+body .cp-asst .field-input { height: 42px; }
+body .cp-asst .field-textarea { min-height: 0; }
+.cp-asst-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+body .cp-asst-foot .save-btn { margin: 0; height: 44px; }
+.cp-asst-hint { font-size: 13px; color: #5b6678; }
+body .cp-asst-foot .msg:empty { display: none; }
+body .cp-asst-foot .msg { margin: 0; }
+
+/* Roster (design: People → Roster) — view toggle, selection, grid cards, player drawer */
+@media (min-width: 901px) {
+  #panel-roster .cp-toolbar { flex-wrap: nowrap; }
+  #panel-roster .cp-field-search { flex: 0 1 290px; min-width: 150px; }
+  #panel-roster .cp-fchips { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #panel-roster .cp-fchips button { white-space: nowrap; }
+  #panel-roster .cp-toolbar > .cp-btn, #panel-roster .cp-views { flex: none; }
+}
+.cp-views { display: flex; border: 1px solid #cfd6e1; border-radius: 8px; overflow: hidden; height: 40px; }
+.cp-views button { width: 40px; border: 0; background: #fff; color: #5b6678; display: grid; place-items: center; cursor: pointer; }
+.cp-views button + button { border-left: 1px solid #cfd6e1; }
+.cp-views button.on { background: #0b1628; color: #fff; }
+.cp-roster .cp-ck { width: 44px; padding-right: 0; }
+.cp-roster .cp-ck input, .cp-roster th.cp-ck input { width: 18px; height: 18px; accent-color: #1d3fc6; cursor: pointer; vertical-align: middle; }
+.cp-roster .cp-chev { width: 32px; text-align: right; color: #8b95a6; font-size: 20px; }
+.cp-roster tr.sel td { background: #f3f6ff; }
+.cp-pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; padding: 20px; }
+.cp-pgrid > .cp-empty { grid-column: 1 / -1; }
+.cp-pc { text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid #e2e6ee; border-radius: 12px; overflow: hidden; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; transition: box-shadow .15s, border-color .15s; }
+.cp-pc:hover, .cp-pc:focus-visible { border-color: #1d3fc6; box-shadow: 0 6px 20px rgba(29,63,198,.12); outline: 0; }
+.cp-pc-band { height: 60px; background: linear-gradient(90deg, #1d3fc6, #1834a6); position: relative; display: block; }
+.cp-pc-band b { position: absolute; right: 14px; top: 4px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: rgba(255,255,255,.35); }
+.cp-pc-body { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.cp-pc-av { width: 52px; height: 52px; font-size: 16px; margin-top: -26px; border: 3px solid #fff; box-sizing: content-box; }
+.cp-pc-name { font-weight: 700; font-size: 16px; color: #0b1628; margin-top: 6px; }
+.cp-pc-meta { font-size: 13px; color: #5b6678; }
+.cp-pc-bal { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eef1f5; margin-top: 10px; padding-top: 10px; font-size: 13.5px; color: #5b6678; }
+
+.cp-dr-back { position: fixed; inset: 0; background: rgba(11,22,40,.35); z-index: 60; }
+.cp-dr { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: #fff; z-index: 61; display: flex; flex-direction: column;
+  box-shadow: -20px 0 50px rgba(11,22,40,.2); animation: cpDrIn .22s ease-out; }
+@keyframes cpDrIn { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cp-dr-head { background: #0b1628; color: #fff; padding: 20px 22px 18px; position: relative; overflow: hidden; }
+.cp-dr-jersey { position: absolute; right: 56px; top: -8px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 110px; line-height: 1; color: rgba(255,255,255,.06); pointer-events: none; }
+.cp-dr-x { position: absolute; right: 14px; top: 14px; width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; font-size: 15px; }
+.cp-dr-x:hover { background: rgba(255,255,255,.2); }
+.cp-dr-id { display: flex; align-items: center; gap: 14px; position: relative; padding-right: 40px; }
+.cp-dr-av { width: 56px; height: 56px; font-size: 18px; border: 3px solid rgba(255,255,255,.2); flex: none; }
+.cp-dr-name { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; }
+.cp-dr-sub { font-size: 13px; color: #a9b6d3; }
+.cp-dr-acts { display: flex; gap: 8px; margin-top: 16px; position: relative; }
+.cp-dr-acts a, .cp-dr-acts span.off, .cp-dr-acts button { flex: 1; height: 34px; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff !important; display: grid;
+  place-items: center; font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; border: 0; }
+.cp-dr-acts a:hover { background: rgba(255,255,255,.18); }
+.cp-dr-acts span.off { opacity: .45; }
+.cp-dr-acts button.red { flex: 1.4; background: #c8102e; }
+.cp-dr-acts button:disabled { opacity: .6; cursor: not-allowed; }
+.cp-dr-tabs { display: flex; gap: 4px; padding: 0 18px; border-bottom: 1px solid #eef1f5; }
+.cp-dr-tabs button { height: 44px; padding: 0 10px; border: 0; background: none; border-bottom: 2px solid transparent; color: #5b6678; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cp-dr-tabs button.on { color: #0b1628; border-bottom-color: #c8102e; }
+.cp-dr-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.cp-dr-box { border: 1px solid #e2e6ee; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.cp-dr-box-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5b6678; }
+.cp-dr-bal { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 28px; }
+.cp-dr-box-f { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #5b6678; }
+.cp-dr-sec { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5b6678; margin-top: 4px; }
+.cp-dr-list { border: 1px solid #e2e6ee; border-radius: 10px; }
+.cp-dr-kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #eef1f5; font-size: 13.5px; }
+.cp-dr-kv:last-child { border-bottom: 0; }
+.cp-dr-kv > span { color: #5b6678; display: flex; flex-direction: column; }
+.cp-dr-kv small { font-size: 12px; color: #8b95a6; }
+.cp-dr-kv a { color: #1d3fc6; text-decoration: none; word-break: break-all; text-align: right; }
+.cp-dr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cp-dr-tiles > div { background: #f6f8fb; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.cp-dr-tiles span { font-size: 12px; color: #5b6678; }
+.cp-dr-tiles b { font-size: 14.5px; color: #0b1628; }
+.cp-dr-manage { display: flex; gap: 8px; border-top: 1px solid #eef1f5; padding-top: 14px; margin-top: 4px; }
+.cp-dr-note { background: #f6f8fb; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 8px; white-space: pre-line; }
+.cp-dr-note small { display: block; color: #8b95a6; font-size: 12px; margin-top: 4px; }
+.cp-dr-note-in { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid #d8dee8; border-radius: 8px; font: inherit; font-size: 13.5px; resize: vertical; }
+.cp-dr-note-in:focus { outline: 0; border-color: #1d3fc6; }
+
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -1791,74 +1888,68 @@ function renderDashboard(coach){
 
     <!-- ASSISTANTS -->
     <div class="dash-panel" id="panel-assistants">
-      <div class="card">
-        <div class="card-header">Assistant Coaches</div>
-        <div class="card-body">
-          <div class="info-note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Add up to 2 assistant coaches. Leave Name blank to hide from the team page.
-          </div>
-          <div class="msg" id="msg-assistants"></div>
-          <div class="asst-label">Assistant Coach 1</div>
-          <div class="asst-photo-wrap">
-            <div class="asst-photo-preview" id="a1-photo-preview">${a1PhotoHtml}</div>
-            <div class="photo-upload-right">
-              <span class="field-label">Assistant 1 Photo</span>
-              <input type="file" accept="image/*" class="hidden-file" id="a1-photo-input" onchange="handleAsstPhotoUpload(this,'a1-photo-preview','a1-photo-status','a1-photo-img','a1-image-url','asst1','a1-photo-btn-row')">
-              <div class="photo-btn-row" id="a1-photo-btn-row">
-                ${(coach.assistant1&&coach.assistant1.image) ? `
-                  <button class="photo-edit-btn edit" onclick="document.getElementById('a1-photo-input').click()">Change photo</button>
-                  <button class="photo-edit-btn delete" onclick="deletePhoto('asst1','a1-photo-preview','a1-photo-status','a1-photo-btn-row','a1-image-url')">Remove</button>
-                ` : `
-                  <button class="photo-edit-btn edit" onclick="document.getElementById('a1-photo-input').click()">Upload photo</button>
-                `}
+      <div class="cp-asst">
+        <div class="card cp-asst-card">
+          <div class="card-header cp-asst-head"><span>Assistant Coach 1</span><span class="cp-asst-pill" id="a1-pill"></span></div>
+          <div class="card-body cp-asst-body">
+            <div class="cp-asst-photo">
+              <div class="asst-photo-preview" id="a1-photo-preview">${a1PhotoHtml}</div>
+              <div class="cp-asst-photo-r">
+                <input type="file" accept="image/*" class="hidden-file" id="a1-photo-input" onchange="handleAsstPhotoUpload(this,'a1-photo-preview','a1-photo-status','a1-photo-img','a1-image-url','asst1','a1-photo-btn-row')">
+                <div class="photo-btn-row" id="a1-photo-btn-row">
+                  ${(coach.assistant1&&coach.assistant1.image) ? `
+                    <button class="photo-edit-btn edit" onclick="document.getElementById('a1-photo-input').click()">Change photo</button>
+                    <button class="photo-edit-btn delete" onclick="deletePhoto('asst1','a1-photo-preview','a1-photo-status','a1-photo-btn-row','a1-image-url')">Remove</button>
+                  ` : `
+                    <button class="photo-edit-btn edit" onclick="document.getElementById('a1-photo-input').click()">Upload photo</button>
+                  `}
+                </div>
+                <div class="photo-uploading" id="a1-photo-status"></div>
               </div>
-              <div class="photo-uploading" id="a1-photo-status"></div>
             </div>
-          </div>
-          <input type="hidden" id="a1-image-url" value="${esc((coach.assistant1&&coach.assistant1.image)||'')}">
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Full Name</label><input class="field-input" type="text" id="a1-name" value="${esc((coach.assistant1&&coach.assistant1.name)||'')}" placeholder="Full Name"></div>
-            <div class="field-group"><label class="field-label">Role / Title</label><input class="field-input" type="text" id="a1-role" value="${esc((coach.assistant1&&coach.assistant1.role)||'Assistant Coach')}" placeholder="e.g. Pitching Coach"></div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Email</label><input class="field-input" type="email" id="a1-email" value="${esc((coach.assistant1&&coach.assistant1.email)||'')}" placeholder="Email address"></div>
-            <div class="field-group"><label class="field-label">Cell</label><input class="field-input" type="tel" id="a1-cell" value="${esc((coach.assistant1&&coach.assistant1.cell)||'')}" placeholder="(615) 000-0000"></div>
-          </div>
-          <div class="field-group"><label class="field-label">Bio</label><textarea class="field-textarea" id="a1-bio" placeholder="Short bio…">${esc((coach.assistant1&&coach.assistant1.bio)||'')}</textarea></div>
-          <hr class="section-divider">
-          <div class="asst-label">Assistant Coach 2</div>
-          <div class="asst-photo-wrap">
-            <div class="asst-photo-preview" id="a2-photo-preview">${a2PhotoHtml}</div>
-            <div class="photo-upload-right">
-              <span class="field-label">Assistant 2 Photo</span>
-              <input type="file" accept="image/*" class="hidden-file" id="a2-photo-input" onchange="handleAsstPhotoUpload(this,'a2-photo-preview','a2-photo-status','a2-photo-img','a2-image-url','asst2','a2-photo-btn-row')">
-              <div class="photo-btn-row" id="a2-photo-btn-row">
-                ${(coach.assistant2&&coach.assistant2.image) ? `
-                  <button class="photo-edit-btn edit" onclick="document.getElementById('a2-photo-input').click()">Change photo</button>
-                  <button class="photo-edit-btn delete" onclick="deletePhoto('asst2','a2-photo-preview','a2-photo-status','a2-photo-btn-row','a2-image-url')">Remove</button>
-                ` : `
-                  <button class="photo-edit-btn edit" onclick="document.getElementById('a2-photo-input').click()">Upload photo</button>
-                `}
-              </div>
-              <div class="photo-uploading" id="a2-photo-status"></div>
+            <input type="hidden" id="a1-image-url" value="${esc((coach.assistant1&&coach.assistant1.image)||'')}">
+            <div class="cp-asst-grid">
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a1-name">Full Name</label><input class="field-input" type="text" id="a1-name" value="${esc((coach.assistant1&&coach.assistant1.name)||'')}" placeholder="Full name" oninput="portalAsstPill(1)"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a1-role">Role / Title</label><input class="field-input" type="text" id="a1-role" value="${esc((coach.assistant1&&coach.assistant1.role)||'Assistant Coach')}" placeholder="e.g. Pitching Coach"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a1-email">Email</label><input class="field-input" type="email" id="a1-email" value="${esc((coach.assistant1&&coach.assistant1.email)||'')}" placeholder="name@email.com"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a1-cell">Cell</label><input class="field-input" type="tel" id="a1-cell" value="${esc((coach.assistant1&&coach.assistant1.cell)||'')}" placeholder="(615) 000-0000"></div>
             </div>
+            <div class="cp-fe-field"><label class="cp-fe-label" for="a1-bio">Bio</label><textarea class="field-textarea" id="a1-bio" rows="5" placeholder="Short bio…">${esc((coach.assistant1&&coach.assistant1.bio)||'')}</textarea></div>
           </div>
-          <input type="hidden" id="a2-image-url" value="${esc((coach.assistant2&&coach.assistant2.image)||'')}">
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Full Name</label><input class="field-input" type="text" id="a2-name" value="${esc((coach.assistant2&&coach.assistant2.name)||'')}" placeholder="Full Name"></div>
-            <div class="field-group"><label class="field-label">Role / Title</label><input class="field-input" type="text" id="a2-role" value="${esc((coach.assistant2&&coach.assistant2.role)||'Assistant Coach')}" placeholder="e.g. Hitting Coach"></div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Email</label><input class="field-input" type="email" id="a2-email" value="${esc((coach.assistant2&&coach.assistant2.email)||'')}" placeholder="Email address"></div>
-            <div class="field-group"><label class="field-label">Cell</label><input class="field-input" type="tel" id="a2-cell" value="${esc((coach.assistant2&&coach.assistant2.cell)||'')}" placeholder="(615) 000-0000"></div>
-          </div>
-          <div class="field-group"><label class="field-label">Bio</label><textarea class="field-textarea" id="a2-bio" placeholder="Short bio…">${esc((coach.assistant2&&coach.assistant2.bio)||'')}</textarea></div>
-          <button class="save-btn" id="save-asst-btn" onclick="saveAssistants()">
-            <span id="save-asst-txt">Save Assistants</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
         </div>
+        <div class="card cp-asst-card">
+          <div class="card-header cp-asst-head"><span>Assistant Coach 2</span><span class="cp-asst-pill" id="a2-pill"></span></div>
+          <div class="card-body cp-asst-body">
+            <div class="cp-asst-photo">
+              <div class="asst-photo-preview" id="a2-photo-preview">${a2PhotoHtml}</div>
+              <div class="cp-asst-photo-r">
+                <input type="file" accept="image/*" class="hidden-file" id="a2-photo-input" onchange="handleAsstPhotoUpload(this,'a2-photo-preview','a2-photo-status','a2-photo-img','a2-image-url','asst2','a2-photo-btn-row')">
+                <div class="photo-btn-row" id="a2-photo-btn-row">
+                  ${(coach.assistant2&&coach.assistant2.image) ? `
+                    <button class="photo-edit-btn edit" onclick="document.getElementById('a2-photo-input').click()">Change photo</button>
+                    <button class="photo-edit-btn delete" onclick="deletePhoto('asst2','a2-photo-preview','a2-photo-status','a2-photo-btn-row','a2-image-url')">Remove</button>
+                  ` : `
+                    <button class="photo-edit-btn edit" onclick="document.getElementById('a2-photo-input').click()">Upload photo</button>
+                  `}
+                </div>
+                <div class="photo-uploading" id="a2-photo-status"></div>
+              </div>
+            </div>
+            <input type="hidden" id="a2-image-url" value="${esc((coach.assistant2&&coach.assistant2.image)||'')}">
+            <div class="cp-asst-grid">
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a2-name">Full Name</label><input class="field-input" type="text" id="a2-name" value="${esc((coach.assistant2&&coach.assistant2.name)||'')}" placeholder="Full name" oninput="portalAsstPill(2)"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a2-role">Role / Title</label><input class="field-input" type="text" id="a2-role" value="${esc((coach.assistant2&&coach.assistant2.role)||'Assistant Coach')}" placeholder="e.g. Hitting Coach"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a2-email">Email</label><input class="field-input" type="email" id="a2-email" value="${esc((coach.assistant2&&coach.assistant2.email)||'')}" placeholder="name@email.com"></div>
+              <div class="cp-fe-field"><label class="cp-fe-label" for="a2-cell">Cell</label><input class="field-input" type="tel" id="a2-cell" value="${esc((coach.assistant2&&coach.assistant2.cell)||'')}" placeholder="(615) 000-0000"></div>
+            </div>
+            <div class="cp-fe-field"><label class="cp-fe-label" for="a2-bio">Bio</label><textarea class="field-textarea" id="a2-bio" rows="5" placeholder="Short bio…">${esc((coach.assistant2&&coach.assistant2.bio)||'')}</textarea></div>
+          </div>
+        </div>
+      </div>
+      <div class="cp-asst-foot">
+        <button class="save-btn" id="save-asst-btn" onclick="saveAssistants()"><span id="save-asst-txt">Save Assistants</span></button>
+        <span class="cp-asst-hint">Leave a name blank to keep that coach off the team page.</span>
+        <div class="msg" id="msg-assistants"></div>
       </div>
     </div>
 
@@ -1872,18 +1963,24 @@ function renderDashboard(coach){
           </div>
           <div class="cp-fchips" id="rs-chips"></div>
           <div style="flex:1"></div>
+          <div class="cp-views" id="rs-views" role="group" aria-label="View">
+            <button type="button" data-v="list" class="on" onclick="portalRosterView('list')" aria-label="List view" title="List view"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+            <button type="button" data-v="grid" onclick="portalRosterView('grid')" aria-label="Grid view" title="Grid view"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          </div>
           <button type="button" class="cp-btn lg" id="rs-export" onclick="portalRosterExport()">Export</button>
           <!-- ROADMAP: needs a coach "add player" endpoint — players currently join through registration -->
           <button type="button" class="cp-btn lg dark cp-soon" data-soon="Adding players manually is coming soon" disabled>+ Add player</button>
         </div>
-        <div class="cp-table-wrap">
-          <table class="cp-table light">
-            <thead><tr><th>Player</th><th>Pos</th><th>Grad</th><th>Ht / Wt</th><th>Hometown</th><th>Balance</th><th class="num">Actions</th></tr></thead>
+        <div class="cp-table-wrap" id="rs-table-wrap">
+          <table class="cp-table light cp-roster">
+            <thead><tr><th class="cp-ck"><input type="checkbox" id="rs-all" aria-label="Select all players" onchange="portalRosterSelectAll(this.checked)"></th>
+              <th>Player</th><th>Pos</th><th>Grad</th><th>Ht / Wt</th><th>Hometown</th><th>Balance</th><th class="cp-chev"></th></tr></thead>
             <tbody id="dash-roster-body">
-              <tr><td colspan="7"><div class="cp-empty">Loading roster…</div></td></tr>
+              <tr><td colspan="8"><div class="cp-empty">Loading roster…</div></td></tr>
             </tbody>
           </table>
         </div>
+        <div class="cp-pgrid" id="rs-grid" style="display:none"></div>
         <div class="cp-card-foot" id="rs-foot"></div>
       </div>
     </div>
@@ -6384,6 +6481,8 @@ function portalInit(coach) {
     portalFeeDisplay();
   }
 
+  portalAsstPill(1); portalAsstPill(2);
+
   portalOnPanel(_activePanel);
   portalRefreshBadges();
 }
@@ -6696,12 +6795,15 @@ async function portalLoadHome() {
 
 /* ── ROSTER (new design; edit/delete use the existing functions) ── */
 function portalRenderRoster(players) {
+  // New design: list / grid views, selection (drives Export), row click → player drawer.
   const list = players || (typeof dashRosterData !== 'undefined' ? dashRosterData : []) || [];
   const tbody = document.getElementById('dash-roster-body');
+  const grid = document.getElementById('rs-grid');
   if (!tbody) return;
   CP.rosterCount = list.length;
-  const pays = (typeof _playerPayments !== 'undefined' && _playerPayments.length) ? _playerPayments : (CP.payments || []);
-  const payFor = p => pays.find(x => x.player_id && String(x.player_id) === String(p._id)) || pays.find(x => cpNorm(x.player_name) === cpNorm(p.name));
+  CP.rosterSel = CP.rosterSel || new Set();
+  [...CP.rosterSel].forEach(id => { if (!list.some(p => String(p._id) === id)) CP.rosterSel.delete(id); });
+  const view = CP.rosterView || 'list';
 
   // position chips
   const counts = {};
@@ -6715,15 +6817,31 @@ function portalRenderRoster(players) {
   const shown = list.filter(p => (!CP.rosterPos || p.position === CP.rosterPos) &&
     (!q || [p.name, p.email, p.city, p.jersey].some(v => cpNorm(v).includes(q))));
   CP.rosterShown = shown;
-  const exp = document.getElementById('rs-export'); if (exp) exp.disabled = !shown.length;
 
+  // view toggle + export label
+  document.querySelectorAll('#rs-views button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const wrap = document.getElementById('rs-table-wrap');
+  if (wrap) wrap.style.display = view === 'list' ? '' : 'none';
+  if (grid) grid.style.display = view === 'grid' ? '' : 'none';
+  const exp = document.getElementById('rs-export');
+  if (exp) { exp.disabled = !shown.length; exp.textContent = CP.rosterSel.size ? `Export (${CP.rosterSel.size})` : 'Export'; }
+  const all = document.getElementById('rs-all');
+  if (all) {
+    const selShown = shown.filter(p => CP.rosterSel.has(String(p._id))).length;
+    all.checked = !!shown.length && selShown === shown.length;
+    all.indeterminate = selShown > 0 && selShown < shown.length;
+  }
+
+  const empty = `<div class="cp-empty">${list.length ? 'No players match your search.' : 'No players have registered yet.'}</div>`;
   if (!shown.length) {
-    tbody.innerHTML = `<tr><td colspan="7"><div class="cp-empty">${list.length ? 'No players match your search.' : 'No players have registered yet.'}</div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8">${empty}</td></tr>`;
+    if (grid) grid.innerHTML = empty;
   } else {
+    const bal = p => { const pay = portalPayFor(p); return pay ? { pay, fee: +pay.total_fee || 0, paid: +pay.amount_paid || 0, b: +pay.balance || 0 } : null; };
     tbody.innerHTML = shown.map((p, i) => {
-      const pay = payFor(p);
-      const fee = parseFloat(pay && pay.total_fee) || 0, paid = parseFloat(pay && pay.amount_paid) || 0, bal = parseFloat(pay && pay.balance) || 0;
-      return `<tr id="prow-${esc(p._id)}"${pay ? ` class="cp-click" onclick="portalOpenPlayer('${esc(pay._id)}')"` : ''}>
+      const x = bal(p), id = esc(p._id), sel = CP.rosterSel.has(String(p._id));
+      return `<tr id="prow-${id}" class="cp-click${sel ? ' sel' : ''}" onclick="portalOpenDrawer('${id}')">
+        <td class="cp-ck" onclick="event.stopPropagation()"><input type="checkbox" ${sel ? 'checked' : ''} aria-label="Select ${esc(p.name)}" onchange="portalRosterSelect('${id}', this.checked)"></td>
         <td><div class="cp-pname">
           <span class="cp-av" style="background:${CP_AV[i % CP_AV.length]}">${esc(cpInitials(p.name))}</span>
           <div><div class="cp-pname-n">${esc(p.name)}${p.jersey ? ` <span>#${esc(p.jersey)}</span>` : ''}</div>
@@ -6732,25 +6850,48 @@ function portalRenderRoster(players) {
         <td>${esc(p.gradYear || '—')}</td>
         <td>${esc(p.hw || '—')}</td>
         <td>${esc([p.city, p.state].filter(Boolean).join(', ') || '—')}</td>
-        <td>${pay ? `<div style="font-weight:600;color:${bal > 0 ? '#c8102e' : '#15803d'}">${cpMoney2(bal)}</div>
-          <div class="cp-minibar"><i style="width:${fee ? Math.min(100, paid / fee * 100) : 0}%"></i></div>` : '<span class="cp-li-s">—</span>'}</td>
-        <td class="num" style="white-space:nowrap" onclick="event.stopPropagation()">
-          <button type="button" class="cp-btn" onclick="openEditPlayer('${esc(p._id)}')">Edit</button>
-          <button type="button" class="cp-btn ghost-danger" onclick="deletePlayer('${esc(p._id)}')">Delete</button>
-        </td></tr>`;
+        <td>${x ? `<div style="font-weight:600;color:${x.b > 0 ? '#c8102e' : '#15803d'}">${cpMoney2(x.b)}</div>
+          <div class="cp-minibar"><i style="width:${x.fee ? Math.min(100, x.paid / x.fee * 100) : 0}%"></i></div>` : '<span class="cp-li-s">—</span>'}</td>
+        <td class="cp-chev" aria-hidden="true">›</td></tr>`;
+    }).join('');
+    if (grid) grid.innerHTML = shown.map((p, i) => {
+      const x = bal(p), id = esc(p._id);
+      const meta = [p.position, p.gradYear ? 'Class of ' + p.gradYear : '', [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+      return `<button type="button" class="cp-pc" onclick="portalOpenDrawer('${id}')">
+        <span class="cp-pc-band">${p.jersey ? `<b>${esc(p.jersey)}</b>` : ''}</span>
+        <span class="cp-pc-body">
+          <span class="cp-av cp-pc-av" style="background:${CP_AV[i % CP_AV.length]}">${esc(cpInitials(p.name))}</span>
+          <span class="cp-pc-name">${esc(p.name)}</span>
+          <span class="cp-pc-meta">${esc(meta || '—')}</span>
+          <span class="cp-pc-bal"><span>Balance</span><b style="color:${x && x.b > 0 ? '#c8102e' : '#15803d'}">${x ? cpMoney2(x.b) : '—'}</b></span>
+        </span></button>`;
     }).join('');
   }
   const foot = document.getElementById('rs-foot');
   const need = CP.overview && CP.overview.budgetedPlayers ? Math.max(0, CP.overview.budgetedPlayers - list.length) : null;
-  if (foot) foot.innerHTML = `<span>${shown.length} of ${list.length} players${list.some(payFor) ? ' · Click a player to open their record' : ''}</span>` +
+  if (foot) foot.innerHTML = `<span>${shown.length} of ${list.length} players · Click a player to open their record</span>` +
     (need != null ? `<span>${need} open spot${need === 1 ? '' : 's'}</span>` : '');
   portalRefreshBadges(true);
+  if (CP.drawer && CP.drawer.tab !== 'notes') portalRenderDrawer();   // keep an open drawer in sync (not while typing a note)
 }
 function portalRosterPos(pos) { CP.rosterPos = pos; portalRenderRoster(); }
+function portalRosterView(v) { CP.rosterView = v; portalRenderRoster(); }
+function portalRosterSelect(id, on) { CP.rosterSel = CP.rosterSel || new Set(); if (on) CP.rosterSel.add(String(id)); else CP.rosterSel.delete(String(id)); portalRenderRoster(); }
+function portalRosterSelectAll(on) {
+  CP.rosterSel = CP.rosterSel || new Set();
+  (CP.rosterShown || []).forEach(p => { if (on) CP.rosterSel.add(String(p._id)); else CP.rosterSel.delete(String(p._id)); });
+  portalRenderRoster();
+}
+/** Payment record for a roster player (by player_id, then by name). */
+function portalPayFor(p) {
+  const pays = (typeof _playerPayments !== 'undefined' && _playerPayments.length) ? _playerPayments : (CP.payments || []);
+  return pays.find(x => x.player_id && String(x.player_id) === String(p._id)) || pays.find(x => cpNorm(x.player_name) === cpNorm(p.name));
+}
 
-/** Roster CSV, client-side (no backend needed). */
+/** Roster CSV, client-side. Exports the selected players, or everyone shown if none are selected. */
 function portalRosterExport() {
-  const rows = CP.rosterShown || [];
+  const sel = CP.rosterSel && CP.rosterSel.size ? (dashRosterData || []).filter(p => CP.rosterSel.has(String(p._id))) : null;
+  const rows = sel || CP.rosterShown || [];
   const cols = [['Player', 'name'], ['Jersey', 'jersey'], ['Grad year', 'gradYear'], ['Position', 'position'], ['HT/WT', 'hw'],
     ['City', 'city'], ['State', 'state'], ['Email', 'email'], ['Cell', 'cell']];
   const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
@@ -6760,6 +6901,147 @@ function portalRosterExport() {
   a.download = `${String((CP.coach && CP.coach.teamName) || 'roster').replace(/[^\w-]+/g, '-')}-roster.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ── PLAYER DRAWER (roster row / card click) ─────────────────────
+   Overview / Payments / Notes & activity. Edit + Remove use the existing
+   openEditPlayer / deletePlayer. Record payment is a placeholder (ROADMAP). */
+function portalOpenDrawer(id, tab) {
+  const p = (dashRosterData || []).find(x => String(x._id) === String(id));
+  if (!p) return;
+  CP.drawer = { id: String(id), tab: tab || 'overview' };
+  let el = document.getElementById('cp-drawer');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cp-drawer';
+    document.getElementById('cp-root').appendChild(el);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && CP.drawer) portalCloseDrawer(); });
+  }
+  portalRenderDrawer();
+}
+function portalCloseDrawer() {
+  CP.drawer = null;
+  const el = document.getElementById('cp-drawer');
+  if (el) el.innerHTML = '';
+}
+function portalDrawerTab(t) { if (CP.drawer) { CP.drawer.tab = t; portalRenderDrawer(); } }
+
+function portalRenderDrawer() {
+  const el = document.getElementById('cp-drawer');
+  if (!el || !CP.drawer) return;
+  const p = (dashRosterData || []).find(x => String(x._id) === CP.drawer.id);
+  if (!p) { portalCloseDrawer(); return; }
+  const idx = (dashRosterData || []).indexOf(p);
+  const pay = portalPayFor(p);
+  const tab = CP.drawer.tab;
+  const sub = [p.jersey ? '#' + p.jersey : '', p.position, p.gradYear ? 'Class of ' + p.gradYear : ''].filter(Boolean).join(' · ');
+  const tel = p.cell ? 'tel:+1' + String(p.cell).replace(/\D/g, '') : '';
+  const emails = [p.email, p.fatherEmail, p.motherEmail].filter(Boolean);
+  const kv = (k, v) => `<div class="cp-dr-kv"><span>${k}</span>${v}</div>`;
+
+  let body = '';
+  if (tab === 'overview') {
+    let balance = '<div class="cp-dr-box"><div class="cp-li-s">No payment record for this player yet.</div></div>';
+    if (pay) {
+      const fee = +pay.total_fee || 0, paid = +pay.amount_paid || 0, b = +pay.balance || 0;
+      const overdue = cpIsOverdue(pay), paidUp = pay.status === 'Paid' || b <= 0;
+      const dl = cpDate(pay.payment_deadline);
+      balance = `<div class="cp-dr-box">
+        <div class="cp-dr-box-h"><span>Balance due</span>${paidUp ? '<span class="cp-badge paid">Paid</span>' : overdue ? '<span class="cp-badge partial">Overdue</span>' : ''}</div>
+        <div class="cp-dr-bal" style="color:${b > 0 ? '#c8102e' : '#15803d'}">${cpMoney2(b)}</div>
+        <div class="cp-kpi-bar"><i style="width:${fee ? Math.min(100, paid / fee * 100) : 0}%;background:#16a34a"></i></div>
+        <div class="cp-dr-box-f"><span>${cpMoney2(paid)} paid</span><span>of ${cpMoney2(fee)}${dl ? ' · due ' + dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span></div>
+      </div>`;
+    }
+    const joined = pay && pay.registered_date ? cpFmtDate(pay.registered_date) : (p.createdAt ? cpFmtDate(p.createdAt) : '—');
+    body = `${balance}
+      <div class="cp-dr-sec">Contact</div>
+      <div class="cp-dr-list">
+        ${kv('Email', p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '<b>—</b>')}
+        ${kv('Cell', p.cell ? `<a href="${tel}">${esc(p.cell)}</a>` : '<b>—</b>')}
+        ${p.fatherEmail ? kv('Father', `<a href="mailto:${esc(p.fatherEmail)}">${esc(p.fatherEmail)}</a>`) : ''}
+        ${p.motherEmail ? kv('Mother', `<a href="mailto:${esc(p.motherEmail)}">${esc(p.motherEmail)}</a>`) : ''}
+      </div>
+      <div class="cp-dr-sec">Player details</div>
+      <div class="cp-dr-tiles">
+        <div><span>Position</span><b>${esc(p.position || '—')}</b></div>
+        <div><span>Ht / Wt</span><b>${esc(p.hw || '—')}</b></div>
+        <div><span>Hometown</span><b>${esc([p.city, p.state].filter(Boolean).join(', ') || '—')}</b></div>
+        <div><span>Joined roster</span><b>${esc(joined)}</b></div>
+      </div>
+      <div class="cp-dr-manage">
+        <button type="button" class="cp-btn" onclick="openEditPlayer('${esc(p._id)}')">Edit player</button>
+        <button type="button" class="cp-btn ghost-danger" onclick="portalDrawerRemove('${esc(p._id)}')">Remove from roster</button>
+      </div>`;
+  } else if (tab === 'payments') {
+    if (!pay) body = '<div class="cp-empty">No payment record for this player yet.</div>';
+    else {
+      const rows = [];
+      if (pay.deposit_paid && (+pay.deposit_amount || 0) > 0) rows.push({ at: pay.deposit_paid_date, label: 'Deposit', amt: pay.deposit_amount });
+      (pay.payment_history || []).forEach(h => rows.push({ at: h.paid_at, label: h.invoice_number ? 'Invoice ' + h.invoice_number : (h.description || 'Payment'), amt: h.amount, refunded: h.status === 'Refunded' }));
+      rows.sort((a, b) => (cpDate(b.at) || 0) - (cpDate(a.at) || 0));
+      body = `<div class="cp-dr-list">${rows.length ? rows.map(r => kv(`${esc(r.label)}<small>${cpFmtDate(r.at)}${r.refunded ? ' · Refunded' : ''}</small>`,
+          `<b style="color:${r.refunded ? '#8b95a6' : '#15803d'}">${cpMoney2(r.amt)}</b>`)).join('') : '<div class="cp-empty">No payments yet.</div>'}</div>
+        <button type="button" class="cp-btn lg" style="align-self:flex-start" onclick="portalCloseDrawer();portalOpenPlayer('${esc(pay._id)}')">Open full financial record →</button>`;
+    }
+  } else {
+    body = pay ? `<div id="cp-dr-notes"><div class="cp-empty">Loading notes…</div></div>
+        <textarea class="cp-dr-note-in" id="cp-dr-note-in" maxlength="2000" placeholder="Add a private note…"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="cp-li-s">Only you can see these notes.</span>
+          <button type="button" class="cp-btn dark" onclick="portalDrawerAddNote('${esc(pay._id)}')">Save note</button></div>`
+      : '<div class="cp-empty">Notes are available once the player has a payment record.</div>';
+  }
+
+  el.innerHTML = `
+    <div class="cp-dr-back" onclick="portalCloseDrawer()"></div>
+    <aside class="cp-dr" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+      <div class="cp-dr-head">
+        ${p.jersey ? `<span class="cp-dr-jersey" aria-hidden="true">${esc(p.jersey)}</span>` : ''}
+        <button type="button" class="cp-dr-x" onclick="portalCloseDrawer()" aria-label="Close">✕</button>
+        <div class="cp-dr-id">
+          <span class="cp-av cp-dr-av" style="background:${CP_AV[Math.max(0, idx) % CP_AV.length]}">${esc(cpInitials(p.name))}</span>
+          <div><div class="cp-dr-name">${esc(p.name)}</div><div class="cp-dr-sub">${esc(sub || 'Player')}</div></div>
+        </div>
+        <div class="cp-dr-acts">
+          ${emails.length ? `<a href="mailto:${esc(emails.join(','))}">Email</a>` : '<span class="off">Email</span>'}
+          ${tel ? `<a href="${tel}">Call</a>` : '<span class="off">Call</span>'}
+          <!-- ROADMAP: recording offline payments needs a backend endpoint -->
+          <button type="button" class="red cp-soon" data-soon="Recording offline payments is coming soon" disabled>Record payment</button>
+        </div>
+      </div>
+      <div class="cp-dr-tabs" role="tablist">
+        ${[['overview', 'Overview'], ['payments', 'Payments'], ['notes', 'Notes & activity']].map(([k, l]) =>
+          `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="portalDrawerTab('${k}')">${l}</button>`).join('')}
+      </div>
+      <div class="cp-dr-body">${body}</div>
+    </aside>`;
+  if (tab === 'notes' && pay) portalDrawerLoadNotes(pay._id);
+}
+
+async function portalDrawerLoadNotes(pid) {
+  const box = document.getElementById('cp-dr-notes');
+  if (!box) return;
+  try {
+    const notes = (await cpGet(`/api/coach/player-notes/${pid}`)).notes || [];
+    box.innerHTML = notes.length ? notes.map(n => `<div class="cp-dr-note"><div>${esc(n.text)}</div><small>${cpFmtDate(n.createdAt)}</small></div>`).join('')
+      : '<div class="cp-empty">No notes yet.</div>';
+  } catch (e) { box.innerHTML = `<div class="cp-empty" style="color:#c8102e">${esc(e.message)}</div>`; }
+}
+async function portalDrawerAddNote(pid) {
+  const inp = document.getElementById('cp-dr-note-in');
+  const text = (inp && inp.value || '').trim();
+  if (!text) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/coach/player-notes/${pid}`, { method: 'POST', headers: authH(), body: JSON.stringify({ text }) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.message || 'Could not save the note.');
+    inp.value = '';
+    portalDrawerLoadNotes(pid);
+  } catch (e) { alert(e.message); }
+}
+async function portalDrawerRemove(id) {
+  portalCloseDrawer();
+  await deletePlayer(id);      // existing confirm + API + re-render
 }
 
 /* ── TRYOUT PIPELINE (UI from the design; only "Registered" is live data) ──
@@ -6840,6 +7122,16 @@ async function portalRenderPreview(kind) {
     </div>`;
 }
 
+
+/** Assistant Coaches: status pill per card (updates as the name is typed). */
+function portalAsstPill(n) {
+  const name = (document.getElementById('a' + n + '-name') || {}).value || '';
+  const pill = document.getElementById('a' + n + '-pill');
+  if (!pill) return;
+  const on = !!name.trim();
+  pill.textContent = on ? 'On team page' : 'Hidden until named';
+  pill.classList.toggle('on', on);
+}
 
 /** After My Profile / Team Details save: refresh the sidebar, band link and preview card. */
 function portalCoachUpdated(payload) {
