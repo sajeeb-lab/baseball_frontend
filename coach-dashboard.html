@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coach Dashboard – Ambassadors Baseball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Open+Sans:wght@300;400;600&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0a1628;--red:#c8102e;--red2:#a50d25;--white:#ffffff;--light:#f4f6f9;--mid:#dce3ec;--text:#1a1a2e;--sub:#5a6a7a}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -754,36 +754,586 @@ input[type="file"].hidden-file{display:none}
 @media(max-width:1000px){#panel-financials .tfp-grid{grid-template-columns:1fr}#panel-financials .tfp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#panel-financials .tfp-stats{grid-template-columns:1fr}#panel-financials .tfp-head{padding:18px}#panel-financials .tfp-name{font-size:24px}#panel-financials .tfp-hero h1{font-size:26px}#panel-financials .tfp-actions{width:100%}#panel-financials .tfp-abtn{flex:1;justify-content:center}}
 </style>
+<style id="cp-portal-css">
+/* ═══════════════════════════════════════════════════════════════
+   COACH PORTAL — design system (from "Baseball Coach Portal Redesign")
+   Everything is prefixed cp- and scoped under .cp-root so nothing
+   leaks into the public pages.
+   ═══════════════════════════════════════════════════════════════ */
+.cp-root {
+  --cp-navy: #0b1628;
+  --cp-navy-2: #13254a;
+  --cp-blue: #1d3fc6;
+  --cp-blue-2: #1834a6;
+  --cp-blue-soft: #e8edfb;
+  --cp-red: #c8102e;
+  --cp-red-2: #a90d26;
+  --cp-red-soft: #fde4e8;
+  --cp-green: #16a34a;
+  --cp-green-ink: #15803d;
+  --cp-green-soft: #e6f6ec;
+  --cp-amber: #b45309;
+  --cp-amber-ink: #92400e;
+  --cp-amber-soft: #fdf1d8;
+  --cp-ink: #0b1628;
+  --cp-ink-2: #3b4658;
+  --cp-sub: #5b6678;
+  --cp-muted: #8b95a6;
+  --cp-line: #e2e6ee;
+  --cp-line-2: #eef1f5;
+  --cp-input: #d8dee8;
+  --cp-btn-line: #cfd6e1;
+  --cp-bg: #f3f5f9;
+  --cp-soft: #f6f8fb;
+  --cp-shadow: 0 1px 2px rgba(11,22,40,.04), 0 4px 16px rgba(11,22,40,.04);
+  --cp-font: 'Noto Sans', system-ui, -apple-system, sans-serif;
+  --cp-display: 'Oswald', sans-serif;
+
+  /* keep the existing panels' variables in the new palette */
+  --navy: #0b1628; --red: #c8102e; --red2: #a90d26; --light: #f6f8fb;
+  --mid: #e2e6ee; --text: #0b1628; --sub: #5b6678; --white: #fff;
+
+  display: flex; min-height: 100vh; background: var(--cp-bg);
+  font-family: var(--cp-font); color: var(--cp-ink); -webkit-font-smoothing: antialiased;
+}
+.cp-root *, .cp-root *::before, .cp-root *::after { box-sizing: border-box; }
+.cp-root a { color: var(--cp-blue); text-decoration: none; }
+.cp-root a:hover { color: var(--cp-red); }
+.cp-root input::placeholder, .cp-root textarea::placeholder { color: #9aa4b4; }
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.cp-side { flex: none; width: 244px; height: 100vh; position: sticky; top: 0; background: var(--cp-navy); color: #fff;
+  display: flex; flex-direction: column; padding: 16px 12px; overflow-y: auto; z-index: 40; }
+.cp-team { position: relative; }
+.cp-team-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; border: 0; background: none;
+  color: #fff; text-align: left; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.08); font: inherit; }
+.cp-team-btn:disabled { cursor: default; }
+.cp-team-mark { width: 38px; height: 38px; border-radius: 10px; background: var(--cp-red); display: grid; place-items: center;
+  font-family: var(--cp-display); font-weight: 700; font-size: 15px; letter-spacing: .04em; flex: none; }
+.cp-team-name { font-family: var(--cp-display); font-weight: 600; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.15;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-team-sub { font-size: 12px; color: #8fa0c2; }
+.cp-team-menu { position: absolute; left: 0; right: 0; top: 58px; background: #fff; color: var(--cp-ink); border: 1px solid var(--cp-line);
+  border-radius: 10px; box-shadow: 0 12px 32px rgba(11,22,40,.24); padding: 6px; z-index: 50; }
+.cp-team-menu-h { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cp-muted); padding: 6px 10px 4px; }
+.cp-team-opt { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; border-radius: 7px;
+  cursor: pointer; text-align: left; font: inherit; font-size: 13.5px; color: var(--cp-ink); }
+.cp-team-opt:hover { background: #f3f6ff; }
+.cp-team-opt.on { background: var(--cp-blue-soft); font-weight: 600; }
+.cp-team-opt .cp-team-mark { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; color: #fff; }
+.cp-team-add { border-top: 1px solid var(--cp-line-2); margin-top: 4px; padding-top: 4px; }
+.cp-team-add .cp-team-opt { color: var(--cp-blue); font-weight: 600; }
+
+.cp-nav { flex: 1; display: flex; flex-direction: column; padding-top: 8px; }
+.cp-nav-group { padding: 10px 0 2px; }
+.cp-nav-label { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: #6b7c9e; text-transform: uppercase; padding: 0 10px 6px; }
+.cp-nav-item { width: 100%; display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: transparent; color: #b7c2da; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; line-height: 1.2; margin-bottom: 2px; }
+.cp-nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+.cp-nav-item.on { background: var(--cp-blue); color: #fff; }
+.cp-nav-item svg { flex: none; }
+.cp-nav-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: rgba(255,255,255,.14); color: #fff; }
+.cp-nav-badge.red { background: var(--cp-red); }
+
+.cp-user { display: flex; align-items: center; gap: 10px; padding: 12px 8px 4px; border-top: 1px solid rgba(255,255,255,.08); }
+.cp-user-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; background: var(--cp-navy-2);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #c5cde0; }
+.cp-user-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-user-role { font-size: 11.5px; color: #8fa0c2; }
+.cp-logout { width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgba(255,255,255,.06); color: #c5cde0; display: grid; place-items: center; cursor: pointer; flex: none; }
+.cp-logout:hover { background: rgba(255,255,255,.14); }
+
+/* ── Main column, top bar, header band ──────────────────────── */
+.cp-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cp-top { position: sticky; top: 0; z-index: 30; height: 64px; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--cp-line); }
+.cp-wrap { width: 90%; max-width: 1400px; margin: 0 auto; }
+.cp-top .cp-wrap { height: 100%; display: flex; align-items: center; gap: 16px; }
+.cp-crumbs { font-size: 13px; color: var(--cp-sub); white-space: nowrap; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.cp-crumbs b { color: var(--cp-ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.cp-crumbs i { color: #c3cbd8; font-style: normal; }
+.cp-search { flex: 1; max-width: 460px; margin-left: auto; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+  border: 1px solid var(--cp-line); border-radius: 9px; background: var(--cp-soft); }
+.cp-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 13.5px; color: var(--cp-ink); }
+.cp-search input:disabled { cursor: not-allowed; }
+.cp-kbd { font-size: 11px; color: var(--cp-muted); border: 1px solid var(--cp-input); border-radius: 4px; padding: 1px 5px; background: #fff; }
+.cp-iconbtn { position: relative; width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--cp-line); background: #fff; display: grid;
+  place-items: center; cursor: pointer; color: var(--cp-ink-2); flex: none; }
+.cp-iconbtn:disabled { cursor: not-allowed; opacity: .65; }
+.cp-newbtn { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--cp-red); color: #fff;
+  font-family: var(--cp-display); font-weight: 600; font-size: 13.5px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.cp-newbtn:hover { background: var(--cp-red-2); }
+.cp-newbtn span { font-size: 17px; line-height: 1; }
+.cp-menu { position: absolute; right: 0; top: 46px; width: 230px; background: #fff; border: 1px solid var(--cp-line); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(11,22,40,.14); padding: 6px; z-index: 40; }
+.cp-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; background: none; border-radius: 7px;
+  cursor: pointer; text-align: left; font: inherit; font-size: 13.5px; color: var(--cp-ink); }
+.cp-menu button:hover { background: #f3f6ff; }
+
+.cp-band { background-color: #1b3bbd;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 10v8M10 14h8' stroke='white' stroke-opacity='.13' stroke-width='1.3'/%3E%3C/svg%3E"), linear-gradient(90deg,#1d3fc6,#1834a6);
+  color: #fff; padding: 28px 0 84px; }
+.cp-band .cp-wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.cp-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #c9d4ff; }
+.cp-title { margin: 4px 0; font-family: var(--cp-display); font-weight: 700; font-size: 32px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
+.cp-desc { font-size: 14px; color: #dbe3ff; }
+.cp-band-btn { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 9px; background: rgba(255,255,255,.14); color: #fff !important;
+  font-family: var(--cp-display); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border: 0; cursor: pointer; }
+.cp-band-btn:hover { background: rgba(255,255,255,.24); }
+.cp-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; height: 32px; padding: 0 12px; border-radius: 7px; border: 0;
+  background: #fff; color: var(--cp-ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.cp-back:hover { background: #eef2ff; }
+
+.cp-main { width: 90%; max-width: 1400px; margin: -60px auto 56px; display: flex; flex-direction: column; gap: 20px; position: relative; z-index: 1; }
+
+.cp-admin-bar { background: #7c3aed; color: #fff; padding: 9px 20px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .06em;
+  font-family: var(--cp-display); text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.cp-admin-bar button { background: rgba(255,255,255,.2); border: 0; color: #fff; border-radius: 4px; padding: 4px 12px; font: inherit; font-size: 11px; cursor: pointer; }
+
+/* ── Cards & layout helpers ─────────────────────────────────── */
+.cp-card { background: #fff; border: 1px solid var(--cp-line); border-radius: 12px; overflow: hidden; box-shadow: var(--cp-shadow); min-width: 0; }
+.cp-card-head { padding: 16px 20px; border-bottom: 1px solid var(--cp-line-2); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cp-card-title { font-family: var(--cp-display); font-weight: 600; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+.cp-card-sub { font-size: 12.5px; color: var(--cp-sub); }
+.cp-card-body { padding: 20px; }
+.cp-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.cp-grow2 { flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.cp-grow1 { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.cp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; }
+.cp-kpi { text-align: left; font: inherit; color: var(--cp-ink); background: #fff; border: 1px solid var(--cp-line); border-radius: 12px; padding: 18px;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(11,22,40,.04), 0 6px 20px rgba(11,22,40,.05); min-width: 0; }
+button.cp-kpi { cursor: pointer; }
+button.cp-kpi:hover { border-color: #b9c6ef; box-shadow: 0 8px 28px rgba(29,63,198,.12); }
+.cp-kpi.dark { background: var(--cp-navy); border-color: var(--cp-navy); color: #fff; }
+.cp-kpi.alert { border-color: #f3c1c9; }
+.cp-kpi-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-sub); }
+.cp-kpi.dark .cp-kpi-label { color: #9fb0d0; }
+.cp-kpi-top { display: flex; justify-content: space-between; align-items: center; }
+.cp-kpi-chip { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
+.cp-kpi-val { font-family: var(--cp-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+.cp-kpi-val small { font-size: 20px; color: var(--cp-muted); font-weight: 500; }
+.cp-kpi-sub { font-size: 12.5px; color: var(--cp-sub); }
+.cp-kpi.dark .cp-kpi-sub { color: #9fb0d0; }
+.cp-kpi-bar { height: 5px; border-radius: 3px; background: var(--cp-line-2); overflow: hidden; margin-top: 4px; }
+.cp-kpi-bar i { display: block; height: 100%; border-radius: 3px; }
+
+.g { color: var(--cp-green-ink) !important; } .r { color: var(--cp-red) !important; } .muted { color: var(--cp-muted) !important; }
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.cp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; background: #fff; color: var(--cp-ink);
+  border: 1px solid var(--cp-btn-line); border-radius: 7px; font-family: var(--cp-display); font-weight: 600; font-size: 12px; letter-spacing: .06em;
+  text-transform: uppercase; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.cp-btn:hover { border-color: var(--cp-ink); color: var(--cp-ink); }
+.cp-btn:disabled { opacity: .55; cursor: not-allowed; }
+.cp-btn.lg { height: 40px; padding: 0 16px; font-size: 13px; }
+.cp-btn.dark { background: var(--cp-navy); border-color: var(--cp-navy); color: #fff; }
+.cp-btn.dark:hover { background: #1b2b4a; }
+.cp-btn.red { background: var(--cp-red); border-color: var(--cp-red); color: #fff; }
+.cp-btn.red:hover { background: var(--cp-red-2); }
+.cp-btn.blue { background: var(--cp-blue); border-color: var(--cp-blue); color: #fff; }
+.cp-btn.blue:hover { background: var(--cp-blue-2); }
+.cp-btn.ghost-danger { color: var(--cp-red); border-color: #f3c1c9; }
+.cp-btn.ghost-danger:hover { background: var(--cp-red); color: #fff; border-color: var(--cp-red); }
+.cp-primary { height: 44px; padding: 0 22px; background: var(--cp-navy); color: #fff; border: 0; border-radius: 8px; font-family: var(--cp-display);
+  font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.cp-primary:hover { background: #1b2b4a; }
+.cp-primary:disabled { opacity: .6; cursor: not-allowed; }
+.cp-link { border: 0; background: none; color: var(--cp-blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
+.cp-link:hover { color: var(--cp-red); }
+
+/* Coming-soon affordance: UI kept in place, not wired up yet */
+.cp-soon { position: relative; }
+.cp-soon[data-soon]:hover::after { content: attr(data-soon); position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap; z-index: 60;
+  background: var(--cp-navy); color: #fff; font-family: var(--cp-font); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
+  padding: 5px 9px; border-radius: 6px; box-shadow: 0 6px 16px rgba(11,22,40,.2); pointer-events: none; }
+.cp-soon-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-blue);
+  background: var(--cp-blue-soft); padding: 2px 6px; border-radius: 4px; vertical-align: middle; font-family: var(--cp-font); }
+
+/* ── Badges / chips ─────────────────────────────────────────── */
+.cp-badge { display: inline-block; font-family: var(--cp-display); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 3px 8px;
+  border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+.cp-badge.paid, .cp-badge.green { background: var(--cp-green-soft); color: var(--cp-green-ink); }
+.cp-badge.overdue, .cp-badge.red { background: var(--cp-red-soft); color: var(--cp-red); }
+.cp-badge.partial, .cp-badge.amber { background: var(--cp-amber-soft); color: var(--cp-amber-ink); }
+.cp-badge.upcoming, .cp-badge.grey { background: #eef1f5; color: var(--cp-ink-2); }
+.cp-badge.blue { background: var(--cp-blue-soft); color: var(--cp-blue); }
+.cp-badge.dark { background: var(--cp-navy); color: #fff; }
+
+/* ── Tables ──────────────────────────────────────────────────── */
+.cp-table-wrap { overflow-x: auto; }
+.cp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cp-table thead th { background: var(--cp-navy); color: #fff; text-align: left; padding: 11px 20px; font-family: var(--cp-display); font-weight: 600;
+  font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.cp-table.light thead th { background: var(--cp-soft); color: var(--cp-sub); font-family: var(--cp-font); font-size: 11px; letter-spacing: .1em; }
+.cp-table td { padding: 13px 20px; border-bottom: 1px solid var(--cp-line-2); vertical-align: middle; }
+.cp-table tbody tr:last-child td { border-bottom: 0; }
+.cp-table tbody tr:hover td { background: #f8f9fc; }
+.cp-table .num { text-align: right; }
+.cp-table .name { font-weight: 600; }
+.cp-name-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--cp-ink); cursor: pointer; text-align: left; }
+.cp-name-link:hover { color: var(--cp-blue); }
+.cp-mini { display: block; width: 120px; height: 4px; border-radius: 2px; background: var(--cp-line-2); margin-top: 5px; overflow: hidden; }
+.cp-mini i { display: block; height: 100%; background: var(--cp-green); }
+.cp-empty { padding: 28px 20px; text-align: center; color: var(--cp-sub); font-size: 13.5px; }
+
+/* ── Forms ───────────────────────────────────────────────────── */
+.cp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cp-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--cp-sub); }
+.cp-input, .cp-textarea, .cp-select { height: 42px; padding: 0 12px; border: 1px solid var(--cp-input); border-radius: 8px; font: inherit; font-size: 14px;
+  color: var(--cp-ink); outline: none; background: #fff; min-width: 0; width: 100%; }
+.cp-textarea { height: auto; min-height: 110px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
+.cp-input:focus, .cp-textarea:focus, .cp-select:focus { border-color: var(--cp-blue); box-shadow: 0 0 0 3px rgba(29,63,198,.12); }
+.cp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+@media (max-width: 700px) { .cp-grid2 { grid-template-columns: 1fr; } }
+
+/* ── Tabs (segmented) ───────────────────────────────────────── */
+.cp-seg { display: inline-flex; gap: 4px; background: #fff; border: 1px solid var(--cp-line); border-radius: 10px; padding: 4px; box-shadow: var(--cp-shadow); align-self: flex-start; }
+.cp-seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: none; font-family: var(--cp-display); font-weight: 600; font-size: 12.5px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--cp-sub); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.cp-seg button.on { background: var(--cp-navy); color: #fff; }
+.cp-seg button .cnt { font-family: var(--cp-font); font-size: 11px; font-weight: 700; background: var(--cp-line-2); color: var(--cp-ink-2); border-radius: 10px; padding: 0 6px; }
+.cp-seg button.on .cnt { background: var(--cp-red); color: #fff; }
+
+/* ── Lists (attention, coming up, activity) ─────────────────── */
+.cp-li { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--cp-line-2); }
+.cp-li:last-child { border-bottom: 0; }
+.cp-li:hover { background: #f8f9fc; }
+.cp-li-ic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.cp-li-main { flex: 1; min-width: 0; }
+.cp-li-t { font-weight: 600; font-size: 14px; }
+.cp-li-s { font-size: 12.5px; color: var(--cp-sub); }
+.cp-count { font-size: 12px; font-weight: 700; color: #fff; background: var(--cp-red); padding: 2px 8px; border-radius: 10px; }
+.cp-date { width: 54px; flex: none; text-align: center; border: 1px solid var(--cp-line); border-radius: 8px; overflow: hidden; }
+.cp-date-m { background: var(--cp-blue); color: #fff; font-family: var(--cp-display); font-weight: 600; font-size: 10.5px; letter-spacing: .1em; padding: 2px 0; text-transform: uppercase; }
+.cp-date.red .cp-date-m { background: var(--cp-red); }
+.cp-date.past .cp-date-m { background: #c3cbd8; }
+.cp-date-d { font-family: var(--cp-display); font-weight: 700; font-size: 16px; padding: 3px 0; }
+.cp-qa { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 20px; }
+.cp-qa button { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--cp-line); border-radius: 10px;
+  background: var(--cp-soft); cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--cp-ink); text-align: left; }
+.cp-qa button:hover { border-color: #b9c6ef; background: #f3f6ff; }
+
+/* ── Key/value rows ─────────────────────────────────────────── */
+.cp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 11px 20px; border-bottom: 1px solid #f0f2f6; font-size: 13.5px; }
+.cp-kv:last-child { border-bottom: 0; }
+.cp-kv span { color: var(--cp-sub); }
+.cp-kv b { font-weight: 600; text-align: right; word-break: break-word; }
+
+/* ── Flash / messages ───────────────────────────────────────── */
+.cp-flash { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 8px; background: var(--cp-green-soft); color: var(--cp-green-ink);
+  font-size: 13.5px; font-weight: 600; border: 1px solid #bfe8cd; }
+.cp-flash.err { background: var(--cp-red-soft); color: var(--cp-red); border-color: #f3c1c9; }
+.cp-note { padding: 10px 12px; border-radius: 8px; background: #fff8eb; border: 1px solid #f5dca8; color: #8a5a00; font-size: 13px; line-height: 1.45; }
+.cp-info { padding: 10px 12px; border-radius: 8px; background: #f3f6ff; border: 1px solid #d9e1fb; color: #23346f; font-size: 13px; line-height: 1.45; display: flex; gap: 8px; }
+
+/* ── Modal & dialog ─────────────────────────────────────────── */
+.cp-overlay { position: fixed; inset: 0; background: rgba(11,22,40,.5); backdrop-filter: blur(3px); z-index: 1000; display: flex; align-items: center;
+  justify-content: center; padding: 16px; animation: cpFade .18s ease; }
+.cp-overlay.top { z-index: 1100; }
+.cp-modal { background: #fff; border-radius: 14px; box-shadow: 0 24px 64px rgba(11,22,40,.3); width: 100%; max-width: 640px; max-height: 92vh;
+  display: flex; flex-direction: column; overflow: hidden; animation: cpPop .22s cubic-bezier(.2,.9,.3,1.2); }
+.cp-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 24px 16px; border-bottom: 1px solid var(--cp-line-2); }
+.cp-modal-head h3 { margin: 0; font-family: var(--cp-display); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; }
+.cp-modal-sub { font-size: 13.5px; color: var(--cp-sub); margin-top: 4px; }
+.cp-x { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--cp-line); background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--cp-ink); flex: none; }
+.cp-x:hover { background: var(--cp-line-2); }
+.cp-modal-body { padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.cp-modal-foot { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 24px; border-top: 1px solid var(--cp-line-2); background: var(--cp-soft); }
+.cp-who { display: flex; gap: 6px; flex-wrap: wrap; }
+.cp-who button { height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--cp-input); background: #fff; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--cp-sub); cursor: pointer; }
+.cp-who button.on { background: var(--cp-navy); border-color: var(--cp-navy); color: #fff; }
+.cp-money { position: relative; }
+.cp-money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--cp-muted); font-size: 14px; pointer-events: none; }
+.cp-money .cp-input { padding-left: 24px; }
+.cp-hint { font-size: 12px; color: var(--cp-sub); }
+
+.cp-dlg { max-width: 440px; text-align: center; }
+.cp-dlg-body { padding: 30px 28px 22px; }
+.cp-dlg-ic { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--cp-blue-soft); color: var(--cp-blue); }
+.cp-dlg-ic.ok { background: var(--cp-green-soft); color: var(--cp-green); animation: cpPop .3s ease; }
+.cp-dlg-ic.err { background: var(--cp-red-soft); color: var(--cp-red); }
+.cp-dlg-ic.warn { background: #fff4e0; color: var(--cp-amber); }
+.cp-dlg h3 { font-family: var(--cp-display); font-weight: 700; font-size: 21px; letter-spacing: .03em; text-transform: uppercase; margin: 0 0 8px; }
+.cp-dlg-msg { font-size: 14.5px; line-height: 1.55; color: var(--cp-sub); word-break: break-word; }
+.cp-dlg-msg b { color: var(--cp-ink); }
+.cp-dlg-foot { display: flex; justify-content: center; gap: 10px; padding: 0 28px 26px; }
+.cp-dlg-foot button { min-width: 120px; height: 44px; }
+.cp-spin { width: 30px; height: 30px; border: 3px solid #c9d3f5; border-top-color: var(--cp-blue); border-radius: 50%; animation: spin .8s linear infinite; }
+.cp-spin-sm { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+@keyframes cpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cpPop { 0% { transform: scale(.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ── Loading / error full screen ────────────────────────────── */
+.cp-loading { flex: 1; display: grid; place-items: center; min-height: 100vh; color: var(--cp-sub); font-size: 14px; }
+.cp-loading > div { text-align: center; } .cp-loading .cp-spin { margin: 0 auto 12px; }
+
+/* ── Public preview card (profile / team details) ───────────── */
+.cp-preview-label { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #c9d4ff; margin: -4px 0 8px 2px; }
+.cp-preview-top { height: 64px; background: linear-gradient(90deg,#1d3fc6,#1834a6); }
+
+/* ── Pipeline board (placeholder) ───────────────────────────── */
+.cp-board { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; }
+.cp-lane { background: #eef1f5; border-radius: 12px; padding: 12px; min-height: 160px; display: flex; flex-direction: column; gap: 10px; }
+.cp-lane-h { display: flex; justify-content: space-between; align-items: center; font-family: var(--cp-display); font-weight: 600; font-size: 13px;
+  letter-spacing: .08em; text-transform: uppercase; }
+.cp-lane-h span:first-child::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lane); margin-right: 7px; vertical-align: 1px; }
+.cp-lane-n { font-family: var(--cp-font); font-size: 11px; font-weight: 700; background: #fff; border-radius: 10px; padding: 1px 7px; color: var(--cp-ink-2); }
+.cp-pcard { background: #fff; border: 1px solid var(--cp-line); border-radius: 10px; padding: 12px; box-shadow: 0 1px 2px rgba(11,22,40,.05); }
+.cp-pcard-top { display: flex; align-items: center; gap: 10px; }
+.cp-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11.5px; font-weight: 700; flex: none; background: var(--cp-blue); }
+.cp-lane-empty { font-size: 12.5px; color: var(--cp-muted); text-align: center; padding: 18px 8px; border: 1px dashed #cfd6e1; border-radius: 10px; }
+
+/* ── Player profile ─────────────────────────────────────────── */
+.cp-phead { display: flex; align-items: center; gap: 20px; padding: 22px; flex-wrap: wrap; }
+.cp-phead-av { width: 76px; height: 76px; border-radius: 50%; background: var(--cp-blue); color: #fff; display: grid; place-items: center;
+  font-family: var(--cp-display); font-weight: 700; font-size: 26px; flex: none; box-shadow: 0 0 0 4px #e8edfb; }
+.cp-phead-name { font-family: var(--cp-display); font-weight: 700; font-size: 28px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
+.cp-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+.cp-chip { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 5px; background: #eef1f5; color: var(--cp-ink-2); }
+.cp-chip.dark { background: var(--cp-navy); color: #fff; font-family: var(--cp-display); letter-spacing: .04em; }
+.cp-chip.blue { background: var(--cp-blue-soft); color: var(--cp-blue); font-family: var(--cp-display); letter-spacing: .06em; }
+.cp-phead-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.cp-bar { height: 8px; border-radius: 4px; background: #fde4e8; overflow: hidden; }
+.cp-bar i { display: block; height: 100%; background: var(--cp-green); border-radius: 4px; }
+.cp-barlbl { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--cp-sub); margin: 8px 0 14px; }
+.cp-prows { border: 1px solid var(--cp-line); border-radius: 10px; overflow: hidden; }
+.cp-prow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--cp-line-2); }
+.cp-prow:last-child { border-bottom: 0; }
+.cp-prow.late { background: #fff8f9; }
+.cp-pic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; background: #eef1f5; color: var(--cp-sub); }
+.cp-pic.ok { background: var(--cp-green-soft); color: var(--cp-green-ink); }
+.cp-pic.bad { background: var(--cp-red-soft); color: var(--cp-red); }
+.cp-prow-main { flex: 1; min-width: 0; }
+.cp-prow-t { font-weight: 600; font-size: 14px; }
+.cp-prow-s { font-size: 12.5px; color: var(--cp-sub); }
+.cp-prow-s.paid { color: var(--cp-green-ink); } .cp-prow-s.overdue { color: var(--cp-red); }
+.cp-prow-amt { font-family: var(--cp-display); font-weight: 700; font-size: 17px; }
+.cp-sec { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-sub); margin: 4px 0 8px; }
+.cp-depbox { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid #bfe8cd; background: #f1fbf4; margin-bottom: 16px; }
+.cp-depbox.bad { border-color: #f5dca8; background: #fffaf0; }
+.cp-depic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cp-green); color: #fff; font-weight: 700; flex: none; }
+.cp-depbox.bad .cp-depic { background: var(--cp-amber); }
+.cp-depbox b { font-size: 14px; } .cp-depbox div div { font-size: 12.5px; color: var(--cp-sub); }
+.cp-depamt { margin-left: auto; font-family: var(--cp-display); font-weight: 700; font-size: 18px; color: var(--cp-green-ink); }
+.cp-inv-table { border: 1px solid var(--cp-line); border-radius: 10px; overflow-x: auto; }
+.cp-inv-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cp-inv-table th { background: var(--cp-soft); color: var(--cp-sub); text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.cp-inv-table td { padding: 12px 14px; border-top: 1px solid var(--cp-line-2); vertical-align: middle; }
+.cp-inv-table tr.new td { animation: cpHl 2.4s ease; }
+@keyframes cpHl { 0% { background: #fff6c8; } 100% { background: transparent; } }
+.cp-inv-desc { font-weight: 600; }
+.cp-inv-tag { margin-left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--cp-blue); background: var(--cp-blue-soft); padding: 2px 6px; border-radius: 4px; vertical-align: 1px; }
+.cp-inv-no { font-size: 12px; color: var(--cp-muted); margin-top: 2px; }
+.cp-inv-meta { font-size: 12px; color: var(--cp-sub); margin-top: 2px; }
+.cp-inv-err { font-size: 12px; color: var(--cp-red); margin-top: 3px; }
+.cp-inv-amt { font-family: var(--cp-display); font-weight: 700; font-size: 16px; white-space: nowrap; }
+.cp-inv-act { white-space: nowrap; text-align: right; }
+.cp-inv-act .cp-btn { height: 30px; padding: 0 11px; font-family: var(--cp-font); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+.cp-act-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--cp-line-2); }
+.cp-act-row:last-child { border-bottom: 0; }
+.cp-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; }
+.cp-act-t { font-size: 13.5px; } .cp-act-d { font-size: 12px; color: var(--cp-muted); }
+.cp-notes-item { background: var(--cp-soft); border: 1px solid var(--cp-line-2); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.cp-notes-item p { margin: 0; font-size: 13.5px; white-space: pre-wrap; }
+.cp-notes-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--cp-muted); margin-top: 6px; }
+.cp-notes-foot button { border: 0; background: none; color: var(--cp-red); font: inherit; font-size: 12px; cursor: pointer; }
+.cp-person { padding: 10px 0 4px; }
+.cp-person-t { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-sub); padding: 0 20px 2px; }
+
+.cp-menu-btn { display: none !important; }
+@media (max-width: 900px) {
+  .cp-side { position: fixed; left: 0; transform: translateX(-100%); transition: transform .2s; }
+  .cp-root.nav-open .cp-side { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+  .cp-menu-btn { display: grid !important; }
+  .cp-search { display: none; }
+  .cp-wrap, .cp-main { width: calc(100% - 32px); }
+  .cp-root .cp-seg { display: flex; max-width: 100%; overflow-x: auto; }
+  .cp-root .cp-seg button { flex: 0 0 auto; }
+  .cp-board { overflow-x: auto; }
+}
+
+/* Coming-soon buttons: neutral, clearly unavailable (not a faded colour) */
+.cp-root .cp-btn.cp-soon:disabled, .cp-root .cp-btn.cp-soon:disabled.red, .cp-root .cp-btn.cp-soon:disabled.dark,
+.cp-root .cp-btn.cp-soon:disabled.blue { background: #f3f5f9; color: #8a94a6; border-color: #e2e6ee; opacity: 1; }
+
+/* Invoice table: keep dates/amounts on one line, let the description column take the space */
+.cp-inv-table td, .cp-inv-table th { white-space: nowrap; }
+.cp-inv-table td:first-child, .cp-inv-table th:first-child { white-space: normal; min-width: 180px; width: 40%; }
+
+/* Roster toolbar + table (design: People → Roster) */
+.cp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--cp-line2, #eef1f5); }
+.cp-field-search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid #d8dee8; border-radius: 8px; flex: 0 1 290px; background: #fff; }
+.cp-field-search:focus-within { border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); }
+.cp-field-search input { border: 0; outline: 0; flex: 1; min-width: 0; font: inherit; font-size: 14px; background: transparent; }
+.cp-fchips { display: flex; gap: 2px; padding: 3px; background: #f3f5f9; border-radius: 8px; flex-wrap: wrap; }
+.cp-fchips button { border: 0; background: transparent; padding: 6px 11px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; color: #5b6678; cursor: pointer; }
+.cp-fchips button span { font-weight: 400; color: #8a94a6; margin-left: 2px; }
+.cp-fchips button.on { background: #fff; color: #0b1628; box-shadow: 0 1px 2px rgba(11,22,40,.08); }
+.cp-pname { display: flex; align-items: center; gap: 12px; }
+.cp-pname-n { font-weight: 600; color: #0b1628; }
+.cp-pname-n span { font-weight: 400; color: #8a94a6; }
+.cp-minibar { width: 90px; height: 4px; border-radius: 4px; background: #fde4e8; margin-top: 5px; overflow: hidden; }
+.cp-minibar i { display: block; height: 100%; background: #16a34a; }
+.cp-table tr.cp-click { cursor: pointer; }
+.cp-table tr.cp-click:hover td { background: #f8f9fc; }
+.cp-card-foot { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 13px; color: #5b6678; border-top: 1px solid #eef1f5; }
+@media (max-width: 900px) { .cp-field-search { flex-basis: 100%; } }
+.cp-root .cp-seg { margin-bottom: 20px; }
+
+/* Financial Overview (design: Finances → Overview) */
+.cp-kpi-link { margin-top: 6px; align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: #ff8fa0; cursor: pointer; }
+.cp-kpi-link:hover { text-decoration: underline; }
+.cp-stack { display: flex; height: 14px; border-radius: 8px; overflow: hidden; background: #eef1f5; }
+.cp-stack i { display: block; height: 100%; }
+.cp-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font-size: 13px; color: #3b4658; }
+.cp-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.cp-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cp-legend b { color: #0b1628; }
+.cp-card-body .cp-kv { padding: 8px 0; border-bottom: 0; }
+.cp-kv.big span { color: #0b1628; font-weight: 600; font-size: 14.5px; align-self: end; }
+.cp-kv.big b { font-family: var(--cp-display); font-size: 26px; font-weight: 700; }
+.cp-hist { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #f6f8fb; border-radius: 8px; font-size: 13px; margin-bottom: 6px; color: #3b4658; }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   NEW COACH PORTAL LOOK — overrides for the existing panel classes.
+   Prefixed with body so they win (modals sit outside the shell) over the original rules above
+   without touching any panel markup or JavaScript.
+   ═══════════════════════════════════════════════════════════════ */
+body { background: #f3f5f9; font-family: 'Noto Sans', system-ui, -apple-system, sans-serif; }
+body #dash-main.main { max-width: 1400px; padding: 0; }
+body .dash-panel.active { display: flex; flex-direction: column; gap: 20px; }
+body .loading-state { background: #fff; border: 1px solid #e2e6ee; border-radius: 12px; }
+
+/* Cards */
+body .card { background: #fff; border: 1px solid #e2e6ee; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(11,22,40,.04), 0 4px 16px rgba(11,22,40,.04); margin-bottom: 0; }
+body .card-header { background: #fff; color: #0b1628; text-align: left; padding: 16px 20px; border-bottom: 1px solid #eef1f5;
+  font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+body .card-body { padding: 20px; }
+
+/* Forms */
+body .field-group { gap: 6px; margin-bottom: 16px; }
+body .field-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b6678; }
+body .field-input, body .field-select { height: 42px; padding: 0 12px; border: 1px solid #d8dee8; border-radius: 8px;
+  font-size: 14px; color: #0b1628; font-family: inherit; background-color: #fff; }
+body .field-textarea { padding: 10px 12px; border: 1px solid #d8dee8; border-radius: 8px; font-size: 14px; line-height: 1.55; min-height: 110px; font-family: inherit; }
+body .field-input:focus, body .field-select:focus, body .field-textarea:focus { border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); outline: 0; }
+body .field-input::placeholder, body .field-textarea::placeholder { color: #9aa4b4; }
+body .save-btn { height: 44px; padding: 0 22px; background: #0b1628; border-radius: 8px; font-family: 'Oswald', sans-serif; font-weight: 600;
+  font-size: 14px; letter-spacing: .08em; }
+body .save-btn:hover { background: #1b2b4a; }
+body .msg { border-radius: 8px; font-size: 13.5px; font-weight: 600; }
+body .msg.success { background: #e6f6ec; border-color: #bfe8cd; color: #15803d; }
+body .msg.error { background: #fde4e8; border-color: #f3c1c9; color: #c8102e; }
+body .info-note { background: #f3f6ff; border: 1px solid #d9e1fb; color: #23346f; border-radius: 8px; font-size: 13px; }
+body .section-divider { border-top-color: #eef1f5; margin: 20px 0; }
+body .asst-label { background: none; color: #0b1628; padding: 0 0 8px; border-radius: 0; font-size: 14px; letter-spacing: .08em; border-bottom: 1px solid #eef1f5; display: block; }
+body #cfd-content { display: flex; flex-direction: column; gap: 20px; }
+body .photo-upload-wrap { background: #f6f8fb; border: 1px solid #e2e6ee; border-radius: 10px; }
+body .photo-upload-btn { background: #0b1628; border-radius: 8px; }
+body .toggle-row { background: #f6f8fb; border: 1px solid #e2e6ee; border-radius: 10px; }
+body .toggle-switch input:checked + .toggle-slider { background: #16a34a; }
+
+/* Row buttons (edit / delete) used across panels */
+body .roster-edit-btn, body .edit-btn { height: 30px; border: 1px solid #cfd6e1; border-radius: 7px; background: #fff; color: #0b1628;
+  font-family: 'Noto Sans', sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+body .roster-edit-btn:hover, body .edit-btn:hover { background: #fff; color: #0b1628; border-color: #0b1628; }
+body .roster-del-btn, body .delete-btn { height: 30px; border: 1px solid #f3c1c9; border-radius: 7px; background: #fff; color: #c8102e;
+  font-family: 'Noto Sans', sans-serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+body .roster-del-btn:hover, body .delete-btn:hover { background: #fde4e8; }
+
+/* Tables (schedule, tryout registrations, budgets) */
+body .sched-mgmt-table thead tr, body .tryreg-table thead tr, body .roster-mgmt-table thead tr { background: #0b1628; }
+body .sched-mgmt-table thead th, body .tryreg-table thead th, body .roster-mgmt-table thead th {
+  font-family: 'Noto Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #fff; padding: 12px 16px; }
+body .sched-mgmt-table td, body .tryreg-table td, body .roster-mgmt-table td { padding: 12px 16px; font-size: 13.5px; border-bottom: 1px solid #eef1f5; color: #0b1628; }
+body .sched-mgmt-table tbody tr:hover, body .tryreg-table tbody tr:hover { background: #f8f9fc; }
+
+/* Tryouts list */
+body .tryout-item { background: #f6f8fb; border: 1px solid #e2e6ee; border-radius: 10px; }
+body .tryout-item-fee { background: #0b1628; border-radius: 20px; }
+body .tryreg-tryout-card { border: 1px solid #e2e6ee; border-radius: 10px; }
+body .tryreg-tryout-card.selected { border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); }
+body .tryreg-count-badge { background: #1d3fc6; }
+
+/* Financial setup / calculator bits */
+body .fin-toggle { border: 1px solid #d8dee8; border-radius: 10px; background: #fff; color: #3b4658; }
+body .fin-toggle.selected { background: #0b1628; border-color: #0b1628; color: #fff; }
+body .calc-section-title { background: none; color: #0b1628; padding: 0 0 8px; border-bottom: 1px solid #eef1f5; border-radius: 0; font-size: 13px; }
+body .calc-input { border: 1px solid #d8dee8; border-radius: 8px; height: 42px; }
+body .calc-input:focus { border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); }
+body .calc-totals-card { border: 1px solid #e2e6ee; border-radius: 12px; }
+body .budget-card { border: 1px solid #e2e6ee; border-radius: 12px; box-shadow: none; }
+body .budget-card:hover { border-color: #cfd6e1; }
+body .budget-view-btn { background: #0b1628; border-radius: 8px; }
+body .budget-del-btn { border-radius: 8px; }
+
+/* Modals */
+body .edit-overlay, .ts-overlay { background: rgba(11,22,40,.5); backdrop-filter: blur(3px); }
+body .edit-modal, .ts-modal { border-radius: 14px; box-shadow: 0 24px 64px rgba(11,22,40,.3); }
+body .edit-modal-head, .ts-modal-head { background: #fff; padding: 20px 24px 14px; border-bottom: 1px solid #eef1f5; }
+body .edit-modal-head h3, .ts-modal-head h3 { color: #0b1628; font-size: 20px; letter-spacing: .03em; }
+body .edit-modal-close, .ts-modal-close { background: #fff; border: 1px solid #e2e6ee; color: #0b1628; width: 32px; height: 32px; border-radius: 8px; }
+body .edit-modal-close:hover, .ts-modal-close:hover { background: #eef1f5; }
+body .edit-modal-body, .ts-modal-body { padding: 20px 24px; }
+body .edit-modal-foot, .ts-modal-foot { background: #f6f8fb; padding: 14px 24px; border-top: 1px solid #eef1f5; }
+body .edit-cancel-btn, .ts-cancel-btn { height: 40px; border: 1px solid #cfd6e1; border-radius: 8px; color: #0b1628; background: #fff; }
+body .edit-save-btn, .ts-submit-btn { height: 40px; background: #0b1628; border-radius: 8px; }
+
+/* Team Financials + player page: the blue band replaces their own hero */
+#panel-financials .tf-hero { display: none; }
+#panel-financials .tf-body, #panel-financials .tfp-body { margin-top: 0; padding: 0; }
+
+
+/* Player invoice table: dates/amounts on one line, description takes the space */
+#panel-financials .tfp-table td, #panel-financials .tfp-table th { white-space: nowrap; }
+#panel-financials .tfp-table td:first-child, #panel-financials .tfp-table th:first-child { white-space: normal; min-width: 180px; width: 40%; }
+#panel-financials .tfp-head { align-items: center; flex-wrap: wrap; }
+#panel-financials .tfp-actions { margin-left: auto; }
+/* Tryout tabs sit in the blue band */
+.cp-root .cp-band-seg { margin: 18px 0 0; }
+</style>
 </head>
 <body>
-<div id="navbar-root"></div>
-<script>
-  fetch('navbar.html')
-    .then(r => r.text())
-    .then(html => {
-      const root = document.getElementById('navbar-root');
-      root.innerHTML = html;
-      root.querySelectorAll('script').forEach(function(oldScript) {
-        const newScript = document.createElement('script');
-        newScript.textContent = oldScript.textContent;
-        document.head.appendChild(newScript);
-      });
-    });
-</script>
-<div class="page-header">
-  <div class="page-header-inner">
-    <div class="header-left">
-      <h1 id="dash-title">Coach Dashboard</h1>
-      <p id="dash-sub">Loading…</p>
+<!-- ═══ COACH PORTAL SHELL (new design) — sidebar, top bar and blue band.
+     Filled in by the PORTAL script at the bottom once the coach has loaded. ═══ -->
+<div class="cp-root" id="cp-root">
+  <aside class="cp-side" id="cp-side">
+    <div class="cp-team" id="cp-team"></div>
+    <nav class="cp-nav" id="cp-nav" aria-label="Coach portal"></nav>
+    <div class="cp-user" id="cp-user"></div>
+  </aside>
+  <div class="cp-col">
+    <div class="cp-admin-bar" id="cp-admin-bar" style="display:none"></div>
+    <div class="cp-top">
+      <div class="cp-wrap">
+        <button type="button" class="cp-iconbtn cp-menu-btn" id="cp-menu-btn" aria-label="Menu"></button>
+        <div class="cp-crumbs" id="cp-crumbs"><span>Coach Portal</span><i>/</i><b>Home</b></div>
+        <!-- ROADMAP: global search — UI kept, not wired up yet -->
+        <div class="cp-search cp-soon" data-soon="Search is coming soon" id="cp-search"></div>
+        <!-- ROADMAP: notifications — UI kept, not wired up yet -->
+        <button type="button" class="cp-iconbtn cp-soon" data-soon="Notifications are coming soon" disabled aria-label="Notifications (coming soon)" id="cp-bell"></button>
+        <div style="position:relative;flex:none" id="cp-new-wrap">
+          <button type="button" class="cp-newbtn" id="cp-new-btn" aria-expanded="false"><span>+</span>New</button>
+          <div class="cp-menu" role="menu" id="cp-new-menu" hidden></div>
+        </div>
+      </div>
     </div>
-    <button class="logout-btn" onclick="handleLogout()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      Logout
-    </button>
+    <div class="cp-band">
+      <div class="cp-wrap">
+        <div style="min-width:0">
+          <div class="cp-eyebrow" id="cp-eyebrow"></div>
+          <h1 class="cp-title" id="cp-title">Coach Portal</h1>
+          <div class="cp-desc" id="cp-desc">Loading…</div>
+          <div id="cp-band-extra"></div>
+        </div>
+        <a class="cp-band-btn" id="cp-band-action" target="_blank" rel="noopener noreferrer" style="display:none"></a>
+      </div>
+    </div>
+<main class="main cp-main" id="dash-main">
+  <div class="loading-state"><div class="spinner"></div>Loading your portal…</div>
+</main>
   </div>
-</div>
-<div class="main" id="dash-main">
-  <div class="loading-state"><div class="spinner"></div>Loading your dashboard…</div>
 </div>
 <script>
 'use strict';
@@ -796,7 +1346,7 @@ document.addEventListener('wheel', (e) => {
   }
 }, { passive: true });
 
-const API_BASE = 'https://backend-baseball-inky.vercel.app';
+const API_BASE = 'https://backend-baseball-inky.vercel.app';   // TEST backend (Vercel) — switch back to https://team.ambassadorsbaseballus.com for live
 
 // ── ADMIN IMPERSONATION (Option 3) ──
 const _params     = new URLSearchParams(window.location.search);
@@ -839,14 +1389,15 @@ function handleLogout(){
   }
 }
 let _pollInterval = null;
-let _activePanel  = 'profile';
+let _activePanel  = 'home';
 
 function switchPanel(name){
   document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.section-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('panel-'+name).classList.add('active');
-  document.getElementById('tab-'+name).classList.add('active');
+  const _panelEl = document.getElementById('panel-'+name);
+  if (!_panelEl) return;
+  _panelEl.classList.add('active');
   _activePanel = name;
+  if (typeof portalOnPanel === 'function') portalOnPanel(name);   // sidebar, band, page-specific loads
 
   // Fetch immediately on tab switch
   if (name === 'roster')   loadDashRoster();
@@ -887,6 +1438,7 @@ async function loadDashboard(){
     const {coach}=await res.json();
     if (coach._id) localStorage.setItem('coach_id', coach._id);
     renderDashboard(coach);
+    if (typeof portalInit === 'function') portalInit(coach);
     // If opened with #calculator hash (e.g. from admin View Line Items), jump to that tab
     if (_initialHash === '#calculator') {
       switchPanel('calculator');
@@ -898,8 +1450,9 @@ async function loadDashboard(){
 
 /* ── RENDER ── */
 function renderDashboard(coach){
-  document.getElementById('dash-title').textContent=coach.firstName+' '+coach.lastName;
-  document.getElementById('dash-sub').textContent='Head Coach — '+coach.teamName;
+  // (old page header removed — the portal sidebar/band show the coach + team)
+  const _dt=document.getElementById('dash-title'); if(_dt) _dt.textContent=coach.firstName+' '+coach.lastName;
+  const _ds=document.getElementById('dash-sub');   if(_ds) _ds.textContent='Head Coach — '+coach.teamName;
 
   const headPhotoHtml = coach.image
     ? '<img src="'+esc(coach.image)+'" id="p-photo-img" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'
@@ -914,60 +1467,14 @@ function renderDashboard(coach){
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 
   document.getElementById('dash-main').innerHTML=`
-    <div class="welcome-banner">
-      <div class="welcome-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
-      <div class="welcome-text">
-        <h2>Welcome back, ${esc(coach.firstName)}!</h2>
-        <p>Team: ${esc(coach.teamName)}</p>
-      </div>
-    </div>
+    <!-- HOME (new) — filled by portalLoadHome() -->
+    <div class="dash-panel active" id="panel-home"><div class="cp-empty">Loading…</div></div>
 
-    <div class="section-tabs">
-      <button class="section-tab active" id="tab-profile" onclick="switchPanel('profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        My Profile
-      </button>
-      <button class="section-tab" id="tab-teamdetails" onclick="switchPanel('teamdetails')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        Team Details
-      </button>
-      <button class="section-tab" id="tab-assistants" onclick="switchPanel('assistants')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        Assistant Coaches
-      </button>
-      <button class="section-tab" id="tab-tryouts" onclick="switchPanel('tryouts')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Add Tryout
-      </button>
-      <button class="section-tab" id="tab-roster" onclick="switchPanel('roster')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        Team Roster
-      </button>
-      <button class="section-tab" id="tab-schedule" onclick="switchPanel('schedule')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
-        Schedule
-      </button>
-      <button class="section-tab" id="tab-tryreg" onclick="switchPanel('tryreg')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        Tryout Registrations
-      </button>
-      <button class="section-tab" id="tab-financials" onclick="switchPanel('financials')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-        Team Financials
-      </button>
-      <button class="section-tab" id="tab-calculator" onclick="switchPanel('calculator')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/></svg>
-        Budget Calculator
-      </button>
-      <button class="section-tab" id="tab-findashboard" onclick="switchPanel('findashboard')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        Financial Dashboard
-      </button>
-
-    </div>
+    <!-- TRYOUT PIPELINE (new) — filled by portalRenderPipeline() -->
+    <div class="dash-panel" id="panel-pipeline"></div>
 
     <!-- MY PROFILE -->
-    <div class="dash-panel active" id="panel-profile">
+    <div class="dash-panel" id="panel-profile">
       <div class="card">
         <div class="card-header">My Profile</div>
         <div class="card-body">
@@ -1177,21 +1684,27 @@ function renderDashboard(coach){
 
     <!-- ROSTER -->
     <div class="dash-panel" id="panel-roster">
-      <div class="card">
-        <div class="card-header">Team Roster</div>
-        <div class="roster-table-wrap">
-          <table class="roster-mgmt-table">
-            <thead>
-              <tr>
-                <th>Player</th><th>Jersey</th><th>Grad Year</th>
-                <th>Position</th><th>HT/WT</th><th>City</th><th>State</th><th>Email</th><th>Cell</th><th>Actions</th>
-              </tr>
-            </thead>
+      <div class="cp-card">
+        <div class="cp-toolbar">
+          <div class="cp-field-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linecap="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg>
+            <input type="search" id="rs-q" placeholder="Search roster…" aria-label="Search roster" oninput="portalRenderRoster()">
+          </div>
+          <div class="cp-fchips" id="rs-chips"></div>
+          <div style="flex:1"></div>
+          <button type="button" class="cp-btn lg" id="rs-export" onclick="portalRosterExport()">Export</button>
+          <!-- ROADMAP: needs a coach "add player" endpoint — players currently join through registration -->
+          <button type="button" class="cp-btn lg dark cp-soon" data-soon="Adding players manually is coming soon" disabled>+ Add player</button>
+        </div>
+        <div class="cp-table-wrap">
+          <table class="cp-table light">
+            <thead><tr><th>Player</th><th>Pos</th><th>Grad</th><th>Ht / Wt</th><th>Hometown</th><th>Balance</th><th class="num">Actions</th></tr></thead>
             <tbody id="dash-roster-body">
-              <tr><td colspan="10"><div class="empty-roster-dash">Loading roster…</div></td></tr>
+              <tr><td colspan="7"><div class="cp-empty">Loading roster…</div></td></tr>
             </tbody>
           </table>
         </div>
+        <div class="cp-card-foot" id="rs-foot"></div>
       </div>
     </div>
 
@@ -1757,7 +2270,7 @@ async function saveProfile(){
     const data=await res.json();
     if(!res.ok) throw new Error(data.message||'Save failed');
     showMsg('msg-profile','Profile saved!','success');
-    document.getElementById('dash-title').textContent=payload.firstName+' '+payload.lastName;
+    if (typeof portalCoachUpdated === 'function') portalCoachUpdated(payload);   // sidebar + preview
   } catch(err){ showMsg('msg-profile',err.message,'error'); }
   finally{ setLoading('save-profile-btn','save-profile-txt',false,'Save Profile'); }
 }
@@ -1778,7 +2291,7 @@ async function saveTeamDetails(){
     const data=await res.json();
     if(!res.ok) throw new Error(data.message||'Save failed');
     showMsg('msg-teamdetails','Team details saved!','success');
-    document.getElementById('dash-sub').textContent='Head Coach — '+payload.teamName;
+    if (typeof portalCoachUpdated === 'function') portalCoachUpdated(payload);   // sidebar + preview
   } catch(err){ showMsg('msg-teamdetails',err.message,'error'); }
   finally{ setLoading('save-td-btn','save-td-txt',false,'Save Team Details'); }
 }
@@ -2279,39 +2792,13 @@ async function loadDashRoster() {
     renderDashRoster(dashRosterData);
   } catch(err) {
     const tbody = document.getElementById('dash-roster-body');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="10"><div class="empty-roster-dash">Failed to load roster.</div></td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7"><div class="cp-empty">Failed to load roster.</div></td></tr>';
   }
 }
 
 function renderDashRoster(players) {
-  const tbody = document.getElementById('dash-roster-body');
-  if (!tbody) return;
-  if (!players.length) {
-    tbody.innerHTML = '<tr><td colspan="10"><div class="empty-roster-dash">No players have registered yet.</div></td></tr>';
-    return;
-  }
-  tbody.innerHTML = players.map(p => `
-    <tr id="prow-${esc(p._id)}">
-      <td>${esc(p.name)}</td>
-      <td>${esc(p.jersey||'—')}</td>
-      <td>${esc(p.gradYear||'—')}</td>
-      <td>${esc(p.position||'—')}</td>
-      <td>${esc(p.hw||'—')}</td>
-      <td>${esc(p.city||'—')}</td>
-      <td>${esc(p.state||'—')}</td>
-      <td>${p.email ? `<a href="mailto:${esc(p.email)}" style="color:var(--navy);text-decoration:none;font-weight:500">${esc(p.email)}</a>` : '—'}</td>
-      <td>${p.cell ? `<a href="tel:+1${p.cell.replace(/\D/g,'')}" style="color:var(--navy);text-decoration:none;font-weight:500">${esc(p.cell)}</a>` : '—'}</td>
-      <td style="white-space:nowrap">
-        <button class="roster-edit-btn" onclick="openEditPlayer('${esc(p._id)}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Edit
-        </button>
-        <button class="roster-del-btn" onclick="deletePlayer('${esc(p._id)}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-          Delete
-        </button>
-      </td>
-    </tr>`).join('');
+  // New design: search, position chips, balance column (see portalRenderRoster in the PORTAL script)
+  if (typeof portalRenderRoster === 'function') portalRenderRoster(players);
 }
 
 function openEditPlayer(id) {
@@ -3477,6 +3964,13 @@ function tfPlayerHtml(p, r) {
         </div>
         <div class="tfp-meta">${esc([town, p.registered_date ? 'Registered ' + tfFmtDate(p.registered_date) : ''].filter(Boolean).join(' · '))}</div>
       </div>
+      <div class="tfp-actions">
+        ${(() => { const to = [r.fatherEmail, r.motherEmail, r.email, p.email].filter(Boolean); return to.length
+          ? `<a class="cp-btn lg" href="mailto:${esc(to.join(','))}">Email family</a>` : ''; })()}
+        <!-- ROADMAP: reminder email + offline payments need backend endpoints -->
+        <button type="button" class="cp-btn lg cp-soon" data-soon="Payment reminders are coming soon" disabled>Send reminder</button>
+        <button type="button" class="cp-btn lg red cp-soon" data-soon="Recording offline payments is coming soon" disabled>Record payment</button>
+      </div>
     </div>
 
     <div class="tfp-stats">
@@ -3963,7 +4457,7 @@ async function tfOpenNewInvoice(paymentId, editId) {
   draftBtn.style.display = editing ? 'none' : '';   // editing → only "Save & resend" / "Save & send"
   const note = document.getElementById('tf-inv-edit-note');
   note.textContent = editingSent
-    ? `“Save & resend” updates ${tfInvLabel(editing)} itself (same number, same pay link) and emails it to the family again.`
+    ? `“Save & resend” updates ${tfInvLabel(editing)} itself (same number, same pay link) and emails it to the family again. If you change the email, a new invoice is sent to the new address and the old one is voided.`
     : '';
   note.classList.toggle('show', editingSent);
   const amt = document.getElementById('tf-inv-amount');
@@ -4900,106 +5394,103 @@ async function cfdLoad() {
   }
 }
 
+/* Financial Overview — new design. Same endpoints + behaviour as before:
+   /fin/overview (KPIs), /fin/players (search, status filter, paging), /fin/payouts. */
 function cfdBuildHTML(t) {
-  const pct = t.budget > 0 ? Math.min(100, (t.totalCollected / t.budget * 100)).toFixed(1) : '0.0';
-  let dlDate = '—', dlNote = '';
+  const budget = +t.budget || 0, collected = +t.totalCollected || 0, owed = +t.balanceRemaining || 0;
+  const needed = +t.budgetedPlayers || 0, registered = +t.totalRegistered || 0;
+  const unfilled = Math.max(0, budget - collected - owed);
+  const pc = v => budget > 0 ? Math.min(100, v / budget * 100) : 0;
+  let dlDate = '—', dlNote = 'No deadline set', overdue = false;
   if (t.paymentDeadline) {
     const dl = new Date(t.paymentDeadline);
     if (!isNaN(dl)) {
-      dlDate = dl.toLocaleDateString();
+      dlDate = dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       const today = new Date(); today.setHours(0,0,0,0);
       const dlm = new Date(dl); dlm.setHours(0,0,0,0);
       const days = Math.round((dlm - today) / 86400000);
-      dlNote = days > 0 ? `${days} day${days===1?'':'s'} remaining` : days === 0 ? 'Due today' : `${Math.abs(days)} day${Math.abs(days)===1?'':'s'} overdue`;
+      overdue = days < 0;
+      dlNote = days > 0 ? `${days} day${days===1?'':'s'} left` : days === 0 ? 'Due today' : `${-days} day${days===-1?'':'s'} overdue`;
     }
   }
-  const hasBudget = t.budget > 0;
-  const gap = hasBudget ? Math.max(0, t.budget - t.totalCollected) : null;
-  const CIRC = 503;
-  const arcOf = $ => hasBudget ? ($ / t.budget) * CIRC : 0;
-  const cArc = Math.min(arcOf(t.totalCollected), CIRC);
-  const oArc = Math.min(arcOf(t.balanceRemaining), CIRC - cArc);
-  const pArc = Math.max(0, CIRC - cArc - oArc);
-  const pAmt = hasBudget ? Math.max(0, t.budget - t.totalCollected - t.balanceRemaining) : 0;
-
+  const regSub = needed ? (registered >= needed ? 'Budget roster target met' : `${needed - registered} more needed to meet budget`) : 'No budget roster target';
   return `
-    <div class="cfd-metrics">
-      <div class="cfd-metric budget">
-        <div class="cfd-micon">📄</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Team Budget</span><span class="cfd-mval">${cfdMoney(t.budget)}</span>${t.budget===0?'<span class="cfd-msub">No budget set</span>':''}<button onclick="switchPanel('calculator')" style="margin-top:.55rem;display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;border-radius:5px;padding:5px 12px;font-family:'Oswald',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s;position:relative;z-index:1" onmouseover="this.style.background='rgba(255,255,255,.28)'" onmouseout="this.style.background='rgba(255,255,255,.15)'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>View Line Items</button></div>
+    <div class="cp-kpis">
+      <div class="cp-kpi dark">
+        <div class="cp-kpi-label">Team budget</div>
+        <div class="cp-kpi-val">${cfdMoney(budget)}</div>
+        <button type="button" class="cp-kpi-link" onclick="switchPanel('calculator')">${budget ? 'View line items →' : 'Build your budget →'}</button>
       </div>
-      <div class="cfd-metric">
-        <div class="cfd-micon ic">👥</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Players Registered</span><span class="cfd-mval">${t.budgetedPlayers>0?`${t.totalRegistered} / ${t.budgetedPlayers}`:t.totalRegistered}</span>${t.budgetedPlayers>0?'<span class="cfd-msub">registered / needed to meet budget</span>':'<span class="cfd-msub">No budget set</span>'}</div>
+      <div class="cp-kpi">
+        <div class="cp-kpi-label">Players registered</div>
+        <div class="cp-kpi-val">${registered}${needed ? ` <small>/ ${needed}</small>` : ''}</div>
+        <div class="cp-kpi-sub">${regSub}</div>
       </div>
-      <div class="cfd-metric">
-        <div class="cfd-micon col">💵</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Total Revenue Collected</span><span class="cfd-mval">${cfdMoney(t.totalCollected)}</span>${hasBudget?`<span class="cfd-msub">${pct}% of budget</span>`:''}</div>
+      <div class="cp-kpi">
+        <div class="cp-kpi-label">Collected</div>
+        <div class="cp-kpi-val g">${cfdMoney(collected)}</div>
+        <div class="cp-kpi-sub">${budget ? pc(collected).toFixed(1) + '% of budget' : 'No budget set'}</div>
       </div>
-      <div class="cfd-metric">
-        <div class="cfd-micon bal">📈</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Balance to Meet Budget</span><span class="cfd-mval">${hasBudget ? cfdMoney(gap) : '—'}</span><span class="cfd-msub">${!hasBudget?'No budget set':gap===0?'✓ Budget reached':dlNote||'remaining'}</span></div>
-      </div>
-      <div class="cfd-metric">
-        <div class="cfd-micon bal">💳</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Outstanding Balance</span><span class="cfd-mval">${cfdMoney(t.balanceRemaining)}</span><span class="cfd-msub">across registered players</span></div>
-      </div>
-      <div class="cfd-metric">
-        <div class="cfd-micon dl">📅</div>
-        <div class="cfd-mbody"><span class="cfd-mlabel">Collection Deadline</span><span class="cfd-mval">${dlDate}</span>${dlNote?`<span class="cfd-msub">${cfdEsc(dlNote)}</span>`:''}</div>
+      <div class="cp-kpi${overdue ? ' alert' : ''}">
+        <div class="cp-kpi-label">Collection deadline</div>
+        <div class="cp-kpi-val">${dlDate}</div>
+        <div class="cp-kpi-sub"${overdue ? ' style="color:#c8102e;font-weight:600"' : ''}>${cfdEsc(dlNote)}</div>
       </div>
     </div>
 
-    ${hasBudget ? `
-    <div class="cfd-chart-standalone">
-      <span class="cfd-mlabel" style="display:block;margin-bottom:.8rem">Budget Progress</span>
-      <div class="cfd-pie-wrap">
-        <svg viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="80" fill="none" stroke="#dde2ea" stroke-width="36"/>
-          <circle class="cfd-seg" cx="100" cy="100" r="80" fill="none" stroke="#16a34a" stroke-width="36" stroke-dasharray="${cArc} ${CIRC}" transform="rotate(-90 100 100)" data-name="Collected" data-amount="${t.totalCollected}" data-pct="${(t.totalCollected/t.budget*100).toFixed(1)}"/>
-          <circle class="cfd-seg" cx="100" cy="100" r="80" fill="none" stroke="#c8102e" stroke-width="36" stroke-dasharray="${oArc} ${CIRC}" stroke-dashoffset="${-cArc}" transform="rotate(-90 100 100)" data-name="Pending" data-amount="${t.balanceRemaining}" data-pct="${(t.balanceRemaining/t.budget*100).toFixed(1)}"/>
-          <circle class="cfd-seg" cx="100" cy="100" r="80" fill="none" stroke="#b45309" stroke-width="36" stroke-dasharray="${pArc} ${CIRC}" stroke-dashoffset="${-(cArc+oArc)}" transform="rotate(-90 100 100)" data-name="Outstanding" data-amount="${pAmt}" data-pct="${(pAmt/t.budget*100).toFixed(1)}"/>
-          <text x="100" y="95"  text-anchor="middle" font-size="26" font-weight="700" font-family="Oswald" fill="#0d1f38">${pct}%</text>
-          <text x="100" y="116" text-anchor="middle" font-size="10" font-family="Oswald" letter-spacing="2" fill="#7a8499">COLLECTED</text>
-        </svg>
-        <div class="cfd-pie-tt" id="cfd-pie-tt"><span class="ptt-lbl"></span><span class="ptt-amt"></span><span class="ptt-pct"></span></div>
-      </div>
-      <div class="cfd-legend">
-        <div class="cfd-leg-item"><span class="cfd-leg-dot" style="background:#16a34a"></span><span>Collected: ${cfdMoney(t.totalCollected)}</span></div>
-        <div class="cfd-leg-item"><span class="cfd-leg-dot" style="background:#c8102e"></span><span>Pending: ${cfdMoney(t.balanceRemaining)}</span></div>
-        <div class="cfd-leg-item"><span class="cfd-leg-dot" style="background:#b45309"></span><span>Outstanding: ${cfdMoney(pAmt)}</span></div>
-      </div>
-    </div>` : ''}
-
-    <div class="cfd-section">
-      <div class="cfd-section-head">
-        <h3>Payments from Ambassadors Baseball</h3>
-      </div>
-      <div class="cfd-section-body">
-        <div id="cfd-payout-body"><div style="text-align:center;padding:1.5rem;color:var(--sub);">Loading…</div></div>
-      </div>
-    </div>
-
-    <div class="cfd-section">
-      <div class="cfd-section-head">
-        <h3>Player Financial Accounts</h3>
-        <div class="cfd-controls">
-          <div class="cfd-search"><span>🔍</span><input type="text" placeholder="Search players…" id="cfd-search" oninput="cfdOnFilter()"/></div>
-          <select class="cfd-filter" id="cfd-filter" onchange="cfdOnFilter()">
-            <option value="all">All Players</option>
-            <option value="paid">Paid in Full</option>
-            <option value="partial">Partial</option>
-          </select>
+    <div class="cp-card">
+      <div class="cp-card-head"><span class="cp-card-title">Budget progress</span>
+        <span class="cp-li-s">${budget ? cfdMoney(Math.max(0, budget - collected)) + ' to go' : 'Publish a budget to track progress'}</span></div>
+      <div class="cp-card-body">
+        <div class="cp-stack">
+          <i style="width:${pc(collected)}%;background:#16a34a" title="Collected"></i>
+          <i style="width:${pc(owed)}%;background:#c8102e" title="Owed by registered players"></i>
+          <i style="width:${pc(unfilled)}%;background:#d9a441" title="Unfilled roster spots"></i>
+        </div>
+        <div class="cp-legend">
+          <span><i style="background:#16a34a"></i>Collected <b>${cfdMoney(collected)}</b></span>
+          <span><i style="background:#c8102e"></i>Owed by registered players <b>${cfdMoney(owed)}</b></span>
+          <span><i style="background:#d9a441"></i>Unfilled roster spots <b>${cfdMoney(unfilled)}</b></span>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table class="cfd-tbl">
-          <thead><tr><th>Player Name</th><th>Total Fee</th><th>Paid Amount</th><th>Pending</th><th>Last Payment</th><th>Status</th></tr></thead>
-          <tbody id="cfd-tbody"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--sub);">Loading…</td></tr></tbody>
-        </table>
+    </div>
+
+    <div class="cp-row">
+      <div class="cp-grow2" style="flex-basis:520px">
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Player financial accounts</span>
+            <button type="button" class="cp-btn" onclick="switchPanel('financials')">Manage balances</button></div>
+          <div class="cp-toolbar" style="padding-top:10px;padding-bottom:10px">
+            <div class="cp-field-search"><input type="search" placeholder="Search players…" id="cfd-search" oninput="cfdOnFilter()" aria-label="Search players"></div>
+            <input type="hidden" id="cfd-filter" value="all">
+            <div class="cp-fchips" id="cfd-chips">
+              <button type="button" class="on" data-v="all" onclick="cfdSetFilter(this)">All</button>
+              <button type="button" data-v="paid" onclick="cfdSetFilter(this)">Paid in full</button>
+              <button type="button" data-v="partial" onclick="cfdSetFilter(this)">Partial</button>
+            </div>
+          </div>
+          <div class="cp-table-wrap">
+            <table class="cp-table">
+              <thead><tr><th>Player</th><th>Paid</th><th>Balance</th><th>Last payment</th><th>Status</th></tr></thead>
+              <tbody id="cfd-tbody"><tr><td colspan="5"><div class="cp-empty">Loading…</div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="cp-card-foot" id="cfd-pag" style="display:none"></div>
+        </div>
       </div>
-      <div class="cfd-pag" id="cfd-pag"></div>
+      <div class="cp-grow1" style="flex-basis:300px">
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Payments from Ambassadors</span></div>
+          <div id="cfd-payout-body"><div class="cp-empty">Loading…</div></div>
+        </div>
+      </div>
     </div>`;
+}
+
+function cfdSetFilter(btn) {
+  document.querySelectorAll('#cfd-chips button').forEach(b => b.classList.toggle('on', b === btn));
+  const f = document.getElementById('cfd-filter'); if (f) f.value = btn.dataset.v;
+  cfdOnFilter();
 }
 
 async function cfdLoadPayouts() {
@@ -5007,17 +5498,21 @@ async function cfdLoadPayouts() {
   if (!body) return;
   let data;
   try { data = await cfdApiFetch('/api/coach/fin/payouts'); }
-  catch(e) { body.innerHTML = `<div style="text-align:center;padding:1.5rem;color:var(--red);">${cfdEsc(e.message||'Failed to load')}</div>`; return; }
-  const { totalOwedToCoach, totalPaidToCoach, balanceToBePaid, payouts } = data;
+  catch(e) { body.innerHTML = `<div class="cp-empty" style="color:#c8102e">${cfdEsc(e.message||'Failed to load')}</div>`; return; }
+  const totalOwed = +data.totalOwedToCoach || 0, totalPaid = +data.totalPaidToCoach || 0, bal = +data.balanceToBePaid || 0;
+  const payouts = data.payouts || [];
+  const pct = totalOwed > 0 ? Math.min(100, totalPaid / totalOwed * 100) : 0;
   body.innerHTML = `
-    <div style="display:flex;gap:2rem;flex-wrap:wrap;background:var(--light,#f5f7fa);border-radius:8px;padding:1rem 1.3rem;margin-bottom:1.2rem;border:1px solid var(--mid);">
-      <div><div style="font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);">Total Owed to Coach</div><div style="font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;color:#16a34a;">${cfdMoney(totalOwedToCoach)}</div></div>
-      <div><div style="font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);">Total Paid to Coach</div><div style="font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;color:#16a34a;">${cfdMoney(totalPaidToCoach)}</div></div>
-      <div><div style="font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);">Balance to be Paid</div><div style="font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;color:${balanceToBePaid>0?'#c8102e':'#16a34a'};">${cfdMoney(Math.abs(balanceToBePaid))}${balanceToBePaid<0?' (over-paid)':''}</div></div>
-    </div>
-    ${payouts.length===0
-      ? `<p style="text-align:center;padding:.75rem 0;color:var(--sub);font-size:.85rem;">No payments recorded yet.</p>`
-      : `<div style="overflow-x:auto;"><table class="cfd-tbl"><thead><tr><th>Date Paid</th><th>Amount</th><th>Notes</th></tr></thead><tbody>${payouts.map(p=>`<tr><td>${cfdDate(p.date)}</td><td class="t-paid">${cfdMoney(p.amount)}</td><td>${cfdEsc(p.notes)}</td></tr>`).join('')}</tbody></table></div>`}`;
+    <div class="cp-card-body">
+      <div class="cp-kv"><span>Total owed to coach</span><b>${cfdMoney(totalOwed)}</b></div>
+      <div class="cp-kv"><span>Paid to date</span><b class="g">${cfdMoney(totalPaid)}</b></div>
+      <div class="cp-minibar" style="width:100%;background:#eef1f5;margin:4px 0 18px"><i style="width:${pct}%"></i></div>
+      <div class="cp-kv big"><span>Balance to be paid</span><b class="${bal > 0 ? 'r' : 'g'}">${cfdMoney(Math.abs(bal))}${bal < 0 ? ' (over-paid)' : ''}</b></div>
+      <div class="cp-sec" style="margin-top:16px">History</div>
+      ${payouts.length
+        ? payouts.map(p => `<div class="cp-hist"><span>${cfdDate(p.date)}${p.notes ? ' · ' + cfdEsc(p.notes) : ''}</span><b class="g">${cfdMoney(p.amount)}</b></div>`).join('')
+        : '<div class="cp-li-s">No payments recorded yet.</div>'}
+    </div>`;
 }
 
 async function cfdLoadPlayers() {
@@ -5028,40 +5523,45 @@ async function cfdLoadPlayers() {
   const tbody  = document.getElementById('cfd-tbody');
   const pag    = document.getElementById('cfd-pag');
   if (!tbody) return;
-  tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--sub);">Loading…</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="5"><div class="cp-empty">Loading…</div></td></tr>`;
   const qs = new URLSearchParams({ page: _cfdPag.page, perPage: _cfdPag.perPage });
   if (search) qs.set('search', search);
   if (status && status !== 'all') qs.set('status', status);
   let result;
   try { result = await cfdApiFetch(`/api/coach/fin/players?${qs}`); }
   catch(e) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--red);">${cfdEsc(e.message||'Failed')}</td></tr>`;
-    if (pag) pag.innerHTML = '';
+    tbody.innerHTML = `<tr><td colspan="5"><div class="cp-empty" style="color:#c8102e">${cfdEsc(e.message||'Failed')}</div></td></tr>`;
+    if (pag) { pag.innerHTML = ''; pag.style.display = 'none'; }
     return;
   }
-  const { players, total } = result;
+  const players = result.players || [], total = result.total || 0;
   const totalPages = Math.max(1, Math.ceil(total / _cfdPag.perPage));
   if (_cfdPag.page > totalPages) { _cfdPag.page = totalPages; return cfdLoadPlayers(); }
+  const known = new Set((typeof _playerPayments !== 'undefined' ? _playerPayments : []).map(p => String(p._id)));
   tbody.innerHTML = players.length === 0
-    ? `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--sub);">No players match your filters.</td></tr>`
-    : players.map(p => `
-        <tr>
-          <td class="t-name">${cfdEsc(p.name)}</td>
-          <td>${cfdMoney(p.totalFee)}</td>
-          <td class="t-paid">${cfdMoney(p.paidAmount)}</td>
-          <td class="t-bal">${cfdMoney(p.balance)}</td>
+    ? `<tr><td colspan="5"><div class="cp-empty">No players match your filters.</div></td></tr>`
+    : players.map(p => {
+        const fee = +p.totalFee || 0, paid = +p.paidAmount || 0, bal = +p.balance || 0;
+        const canOpen = p.id && known.has(String(p.id));
+        const badge = p.status === 'paid' ? 'paid' : p.status === 'partial' ? 'partial' : 'overdue';
+        return `
+        <tr${canOpen ? ` class="cp-click" onclick="portalOpenPlayer('${cfdEsc(p.id)}')"` : ''}>
+          <td style="font-weight:600">${cfdEsc(p.name)}</td>
+          <td><div style="color:#15803d;font-weight:600">${cfdMoney(paid)}</div>
+            <div class="cp-minibar" style="background:#eef1f5"><i style="width:${fee ? Math.min(100, paid / fee * 100) : 0}%"></i></div></td>
+          <td style="font-weight:600;color:${bal > 0 ? '#c8102e' : '#15803d'}">${cfdMoney(bal)}</td>
           <td>${cfdDate(p.lastPayment)}</td>
-          <td><span class="cfd-sbadge ${p.status}">${p.status==='paid'?'Paid':p.status==='partial'?'Partial':'Unpaid'}</span></td>
-        </tr>`).join('');
+          <td><span class="cp-badge ${badge}">${p.status==='paid'?'Paid':p.status==='partial'?'Partial':'Unpaid'}</span></td>
+        </tr>`; }).join('');
   if (pag) {
     pag._pg = np => { _cfdPag.page = np; cfdLoadPlayers(); };
+    pag.style.display = totalPages > 1 ? '' : 'none';
     pag.innerHTML = `
-      <div class="cfd-pag-info">Page ${_cfdPag.page} of ${totalPages} &middot; ${total} total</div>
-      <div class="cfd-pag-btns">
-        <button class="cfd-pbtn" ${_cfdPag.page<=1?'disabled':''} onclick="this.closest('.cfd-pag')._pg(${_cfdPag.page-1})">Prev</button>
-        <button class="cfd-pbtn cur">${_cfdPag.page}</button>
-        <button class="cfd-pbtn" ${_cfdPag.page>=totalPages?'disabled':''} onclick="this.closest('.cfd-pag')._pg(${_cfdPag.page+1})">Next</button>
-      </div>`;
+      <span>Page ${_cfdPag.page} of ${totalPages} &middot; ${total} total</span>
+      <span style="display:flex;gap:6px">
+        <button type="button" class="cp-btn" ${_cfdPag.page<=1?'disabled':''} onclick="this.closest('.cp-card-foot')._pg(${_cfdPag.page-1})">Prev</button>
+        <button type="button" class="cp-btn" ${_cfdPag.page>=totalPages?'disabled':''} onclick="this.closest('.cp-card-foot')._pg(${_cfdPag.page+1})">Next</button>
+      </span>`;
   }
 }
 
@@ -5480,12 +5980,20 @@ function cfdBindChart() {
 
   // ── Watch for the dashboard rendering its welcome banner ───────────────
   function onDashboardRendered() {
-    var banner = document.querySelector('#dash-main .welcome-banner');
-    if (!banner || banner.dataset.tsReady) return;
-    banner.dataset.tsReady = '1';
+    // New portal: the team switcher lives in the sidebar (PORTAL script). Here we only
+    // open the panel requested before a team switch (e.g. Team Details after "Add a team").
+    var home = document.getElementById('panel-home');
+    if (!home || home.dataset.tsReady) return;
+    home.dataset.tsReady = '1';
     openRequestedPanel();
-    addSwitcher(banner);
   }
+
+  /** Used by the sidebar team switcher (PORTAL script). Same API + token swap as before. */
+  async function switchTo(teamId) {
+    var res = await api('/api/coach/teams/switch', { method: 'POST', body: JSON.stringify({ teamId: teamId }) });
+    activateTeam(res.token, res.team._id);
+  }
+  window.tsPortal = { openAddTeam: function () { openModal(); }, loadTeams: loadTeams, switchTo: switchTo };
 
   // ── Keep other tabs in sync: if the coach switches team in another tab,
   //    reload this tab so it never shows one team while saving into another.
@@ -5499,7 +6007,6 @@ function cfdBindChart() {
 
   function init() {
     if (!currentToken()) return;
-    addHeaderButton();
     var main = document.getElementById('dash-main');
     if (main) {
       new MutationObserver(onDashboardRendered).observe(main, { childList: true });
@@ -5510,6 +6017,659 @@ function cfdBindChart() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   COACH PORTAL — new design shell for coach-dashboard.html
+   - Sidebar (team switcher, grouped nav with badges, user + logout)
+   - Top bar (crumbs, search/notifications placeholders, + New menu)
+   - Blue band (page eyebrow / title / description / actions)
+   - New pages: Home, Tryout pipeline, restyled Roster, public previews
+   It reuses every existing dashboard function (switchPanel, tfOpenPlayer,
+   loadFinancials, openEditPlayer, the multi-team code …) and the same API.
+   ═══════════════════════════════════════════════════════════════ */
+
+const CP_ICONS = {
+  home:        'M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z',
+  profile:     'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  teamdetails: 'M3 3h18v18H3zM3 9h18M9 21V9',
+  assistants:  'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  roster:      'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  schedule:    'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
+  tryouts:     'M9 3h6v4H9zM9 5H5v16h14V5h-4M9 12h6M9 16h4',
+  findashboard:'M3 3v18h18M8 17V11M13 17V7M18 17v-4',
+  financials:  'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+  calculator:  'M4 2h16v20H4zM8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01',
+  alert:       'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  search:      'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  bell:        'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
+  logout:      'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  external:    'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3',
+  chevrons:    'M7 15l5 5 5-5M7 9l5-5 5 5',
+  back:        'M19 12H5M12 19l-7-7 7-7',
+  plus:        'M12 5v14M5 12h14',
+  menu:        'M3 6h18M3 12h18M3 18h18',
+  check:       'M5 12l5 5L20 7',
+};
+function cpIcon(name, size, stroke, width) {
+  return `<svg width="${size||18}" height="${size||18}" viewBox="0 0 24 24" fill="none" stroke="${stroke||'currentColor'}" stroke-width="${width||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CP_ICONS[name]||''}"/></svg>`;
+}
+
+const CP_PAGES = [
+  { group: '', items: [
+    { id: 'home', label: 'Home', desc: 'Here’s what needs you today across your roster, schedule and finances.' },
+  ]},
+  { group: 'People', items: [
+    { id: 'roster',     label: 'Roster',            desc: 'Every player on your team. Click a player to open their record.' },
+    { id: 'tryouts',    label: 'Tryouts',           desc: 'Manage tryout sessions and see who registered.' },
+    { id: 'assistants', label: 'Assistant Coaches', desc: 'Add up to 2 assistant coaches to your public team page.' },
+  ]},
+  { group: 'Season', items: [
+    { id: 'schedule', label: 'Schedule', desc: 'Games and events families see on your team page.' },
+  ]},
+  { group: 'Finances', items: [
+    { id: 'findashboard', label: 'Overview',          title: 'Financial Overview', desc: 'Where the season budget stands today.' },
+    { id: 'financials',   label: 'Team Financials',   desc: 'Fee setup and what each family owes.' },
+    { id: 'calculator',   label: 'Budget Calculator', desc: 'Build the season budget — the player fee updates as you type.' },
+  ]},
+  { group: 'Team Page', items: [
+    { id: 'profile',     label: 'My Profile',   desc: 'Shown publicly on your team page as the Head Coach.' },
+    { id: 'teamdetails', label: 'Team Details', desc: 'Shown on your team page and the team directory map.' },
+  ]},
+];
+/** Panels that live inside another page (Tryouts = Sessions + Registrations + Pipeline). */
+const CP_ALIASES = { tryreg: 'tryouts', pipeline: 'tryouts' };
+
+function cpMeta(id) {
+  for (const g of CP_PAGES) {
+    const it = g.items.find(i => i.id === id);
+    if (it) return Object.assign({}, it, { group: g.group || 'Coach Portal', title: it.title || it.label, eyebrow: g.group || '' });
+  }
+  return { id, label: 'Home', group: 'Coach Portal', title: 'Home', eyebrow: '', desc: '' };
+}
+
+const CP = { coach: null, regs: null, payments: null, overview: null, badges: {}, rosterPos: '' };
+
+/* ── small helpers ─────────────────────────────────────────────── */
+const cpMoney2 = n => '$' + (parseFloat(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const cpMoney0 = n => '$' + Math.round(parseFloat(n) || 0).toLocaleString('en-US');
+function cpDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  const s = String(v);
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);                 // date-only → local date (no UTC shift)
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
+  return isNaN(d) ? null : d;
+}
+const cpFmtDate = v => { const d = cpDate(v); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; };
+function cpToday() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+const cpInitials = s => String(s || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+const CP_AV = ['#1d3fc6', '#c8102e', '#0f766e', '#7c3aed', '#b45309', '#0b1628'];
+const cpNorm = s => String(s || '').trim().toLowerCase();
+const cpTeamMark = name => cpInitials(String(name || 'T').replace(/[^A-Za-z0-9 ]/g, ' ')).slice(0, 2) || 'T';
+
+async function cpGet(path) {
+  const res = await fetch(`${API_BASE}${path}`, { headers: authH() });
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* ignore */ }
+  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  return data;
+}
+/** Same "registered" rule as Team Financials: players who paid something. */
+const cpRegistered = list => (list || []).filter(p => p.status === 'Paid' || p.status === 'Partial');
+function cpIsOverdue(p) {
+  const bal = parseFloat(p.balance) || 0;
+  if (p.status === 'Paid' || bal <= 0) return false;
+  const dl = cpDate(p.payment_deadline);
+  return !!(dl && dl < cpToday());
+}
+const cpConfirmedRegs = regs => (regs || []).filter(r => !r.status || r.status === 'confirmed');
+
+/* ── shell ─────────────────────────────────────────────────────── */
+function portalInit(coach) {
+  CP.coach = coach;
+  const root = document.getElementById('cp-root');
+  const fullName = [coach.firstName, coach.lastName].filter(Boolean).join(' ') || 'Coach';
+  document.title = 'Coach Portal – Ambassadors Baseball';
+
+  // Team switcher button (menu is built on open)
+  const sub = [coach.lastName, coach.ageGroup].filter(Boolean).join(' · ') || 'Head Coach';
+  document.getElementById('cp-team').innerHTML = `
+    <button type="button" class="cp-team-btn" id="cp-team-btn" aria-haspopup="menu" aria-expanded="false">
+      <span class="cp-team-mark">${esc(cpTeamMark(coach.teamName))}</span>
+      <span style="min-width:0;flex:1"><span class="cp-team-name" style="display:block">${esc(coach.teamName || 'My Team')}</span>
+        <span class="cp-team-sub">${esc(sub)}</span></span>
+      ${cpIcon('chevrons', 16, '#8fa0c2', 2)}
+    </button>
+    <div class="cp-team-menu" role="menu" id="cp-team-menu" hidden></div>`;
+  document.getElementById('cp-team-btn').addEventListener('click', portalToggleTeamMenu);
+
+  // Nav
+  document.getElementById('cp-nav').innerHTML = CP_PAGES.map(g => `
+    <div class="cp-nav-group">
+      ${g.group ? `<div class="cp-nav-label">${esc(g.group)}</div>` : ''}
+      ${g.items.map(it => `
+        <button type="button" class="cp-nav-item" data-nav="${it.id}" onclick="portalNav('${it.id}')">
+          ${cpIcon(it.id)}<span style="flex:1">${esc(it.label)}</span><span class="cp-nav-badge" data-badge="${it.id}" hidden></span>
+        </button>`).join('')}
+    </div>`).join('');
+
+  // User footer
+  document.getElementById('cp-user').innerHTML = `
+    ${coach.image ? `<img class="cp-user-av" src="${esc(coach.image)}" alt="">` : `<span class="cp-user-av">${esc(cpInitials(fullName))}</span>`}
+    <div style="flex:1;min-width:0"><div class="cp-user-name">${esc(fullName)}</div><div class="cp-user-role">Head Coach</div></div>
+    <button type="button" class="cp-logout" title="${isAdminView ? 'Close admin view' : 'Logout'}" onclick="handleLogout()">${cpIcon('logout', 15, null, 2)}</button>`;
+
+  // Admin "view as coach" bar
+  if (isAdminView) {
+    const bar = document.getElementById('cp-admin-bar');
+    bar.style.display = '';
+    bar.innerHTML = `Admin view — viewing as ${esc(fullName)} <button type="button" onclick="handleLogout()">Close tab</button>`;
+  }
+
+  // Top bar
+  document.getElementById('cp-menu-btn').innerHTML = cpIcon('menu', 17);
+  document.getElementById('cp-menu-btn').addEventListener('click', () => root.classList.toggle('nav-open'));
+  document.getElementById('cp-search').innerHTML = `${cpIcon('search', 15, '#8b95a6', 2)}<input placeholder="Search players, events, pages…" disabled aria-label="Search (coming soon)"><span class="cp-kbd">⌘K</span>`;
+  document.getElementById('cp-bell').innerHTML = cpIcon('bell', 17);
+  const newItems = [
+    { label: 'Add game / event', icon: 'schedule',   go: "portalNav('schedule')" },
+    { label: 'Schedule tryout',  icon: 'tryouts',    go: "portalNav('tryouts')" },
+    { label: 'Budget',           icon: 'calculator', go: "portalNav('calculator')" },
+    { label: 'Add a team',       icon: 'plus',       go: "window.tsPortal && tsPortal.openAddTeam()" },
+  ];
+  const menu = document.getElementById('cp-new-menu');
+  menu.innerHTML = newItems.map(n => `<button type="button" role="menuitem" onclick="portalCloseMenus();${n.go}">${cpIcon(n.icon, 15, '#1d3fc6', 1.9)}${esc(n.label)}</button>`).join('');
+  document.getElementById('cp-new-btn').addEventListener('click', e => {
+    const open = menu.hidden; portalCloseMenus(); menu.hidden = !open;
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('mousedown', e => {
+    if (!e.target.closest('#cp-new-wrap') && !e.target.closest('#cp-team')) portalCloseMenus();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') portalCloseMenus(); });
+
+  // Band action: public team page (same link format as the team directory)
+  const act = document.getElementById('cp-band-action');
+  act.href = coach.teamName ? '/' + encodeURIComponent(coach.teamName.trim().replace(/\s+/g, '-')) : 'team.html?id=' + encodeURIComponent(coach._id || '');
+  act.innerHTML = `${cpIcon('external', 15, null, 2)} View public team page`;
+  act.style.display = '';
+
+  // Public previews beside My Profile / Team Details (move the existing cards, keep their handlers)
+  ['profile', 'teamdetails'].forEach(id => {
+    const panel = document.getElementById('panel-' + id);
+    if (!panel || panel.querySelector('.cp-row')) return;
+    const row = document.createElement('div'); row.className = 'cp-row';
+    const main = document.createElement('div'); main.className = 'cp-grow2';
+    const side = document.createElement('div'); side.className = 'cp-grow1'; side.style.flexBasis = '300px';
+    side.innerHTML = `<div class="cp-card" id="cp-preview-${id}"></div>`;
+    while (panel.firstChild) main.appendChild(panel.firstChild);
+    row.appendChild(main); row.appendChild(side); panel.appendChild(row);
+  });
+
+  // The Financial Overview panel is static markup outside the rendered template — bring it into the page.
+  const fd = document.getElementById('panel-findashboard');
+  const main = document.getElementById('dash-main');
+  if (fd && main && fd.parentElement !== main) main.appendChild(fd);
+
+  portalOnPanel(_activePanel);
+  portalRefreshBadges();
+}
+
+function portalNav(id) {
+  if (id === 'tryouts' && CP_ALIASES[_activePanel] === 'tryouts') { portalCloseNav(); return; }
+  switchPanel(id);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function portalCloseNav() { document.getElementById('cp-root').classList.remove('nav-open'); }
+function portalCloseMenus() {
+  const m = document.getElementById('cp-new-menu'); if (m) m.hidden = true;
+  const b = document.getElementById('cp-new-btn'); if (b) b.setAttribute('aria-expanded', 'false');
+  const t = document.getElementById('cp-team-menu'); if (t) t.hidden = true;
+  const tb = document.getElementById('cp-team-btn'); if (tb) tb.setAttribute('aria-expanded', 'false');
+}
+
+/** Called by switchPanel() after the panel is shown. */
+function portalOnPanel(name) {
+  if (!CP.coach) return;
+  const active = CP_ALIASES[name] || name;
+  document.querySelectorAll('#cp-nav .cp-nav-item').forEach(b => {
+    const on = b.dataset.nav === active;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  portalCloseNav();
+  portalUpdateBand();
+  if (name === 'home') portalLoadHome();
+  if (name === 'pipeline') portalRenderPipeline();
+  if (name === 'roster') portalEnsureFinance().then(() => portalRenderRoster());
+  if (name === 'profile' || name === 'teamdetails') portalRenderPreview(name);
+}
+
+/** Band + crumbs for the current page (player profile gets its own header + back button). */
+function portalUpdateBand() {
+  const name = _activePanel;
+  const active = CP_ALIASES[name] || name;
+  let meta = cpMeta(active);
+  let extra = '';
+  if (active === 'home') {
+    const h = new Date().getHours();
+    meta = Object.assign({}, meta, {
+      title: `Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${CP.coach.firstName || 'Coach'}`,
+      eyebrow: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    });
+  }
+  if (active === 'tryouts') {
+    const n = CP.regs ? cpConfirmedRegs(CP.regs).length : null;
+    const tab = (id, label, tail) => `<button type="button" role="tab" aria-selected="${name === id}" class="${name === id ? 'on' : ''}" onclick="switchPanel('${id}')">${label}${tail || ''}</button>`;
+    extra = `<div class="cp-seg cp-band-seg" role="tablist">
+      ${tab('tryouts', 'Sessions')}${tab('tryreg', 'Registrations', n != null ? ` <span class="cnt">${n}</span>` : '')}${tab('pipeline', 'Pipeline', ' <span class="cp-soon-tag">Soon</span>')}</div>`;
+  }
+  const prof = document.getElementById('tf-player-view');
+  if (active === 'financials' && prof && prof.style.display !== 'none' && prof.innerHTML.trim()) {
+    const nm = (prof.querySelector('.tfp-name') || {}).textContent || 'Player';
+    meta = { group: 'Team Financials', label: nm, title: nm, eyebrow: 'Player profile', desc: 'Everything about this player and their family account in one place.' };
+    extra = `<button type="button" class="cp-back" onclick="tfBackToList()">${cpIcon('back', 15, null, 2.2)} Back to Team Financials</button>`;
+  }
+  document.getElementById('cp-crumbs').innerHTML = `<span>${esc(meta.group)}</span><i>/</i><b>${esc(meta.label)}</b>`;
+  document.getElementById('cp-eyebrow').textContent = meta.eyebrow || '';
+  document.getElementById('cp-eyebrow').style.display = meta.eyebrow ? '' : 'none';
+  document.getElementById('cp-title').textContent = meta.title;
+  document.getElementById('cp-desc').textContent = meta.desc || '';
+  document.getElementById('cp-band-extra').innerHTML = extra;
+}
+
+/* Keep the band in sync with the existing player-profile functions, and expose
+   loadFinancials' promise so other pages can open a player once data is in. */
+(function wrapFinanceHooks() {
+  if (typeof tfOpenPlayer === 'function') {
+    const _open = tfOpenPlayer;
+    window.tfOpenPlayer = async function (id) { const r = await _open.apply(this, arguments); portalUpdateBand(); return r; };
+  }
+  if (typeof tfShowList === 'function') {
+    const _list = tfShowList;
+    window.tfShowList = function () { const r = _list.apply(this, arguments); if (CP.coach) portalUpdateBand(); return r; };
+  }
+  if (typeof loadFinancials === 'function') {
+    const _lf = loadFinancials;
+    window.loadFinancials = function () {
+      CP.finPromise = Promise.resolve(_lf.apply(this, arguments)).then(() => {
+        CP.payments = _playerPayments; portalRefreshBadges(true);
+      });
+      return CP.finPromise;
+    };
+  }
+  if (typeof loadTryoutRegs === 'function') {
+    const _regs = loadTryoutRegs;
+    window.loadTryoutRegs = function () {
+      return Promise.resolve(_regs.apply(this, arguments)).then(r => { CP.regs = null; portalRefreshBadges(); return r; });
+    };
+  }
+})();
+
+/** Open a player's financial profile from anywhere (roster, overview, home). */
+async function portalOpenPlayer(paymentId) {
+  switchPanel('financials');
+  window.scrollTo({ top: 0 });
+  try { await CP.finPromise; } catch (e) { /* list shows its own error */ }
+  if ((_playerPayments || []).some(p => String(p._id) === String(paymentId))) await tfOpenPlayer(paymentId);
+}
+
+/** Payments + overview for pages that need them (uses the Team Financials data once loaded). */
+async function portalEnsureFinance(force) {
+  if (force || !CP.payments) {
+    try { CP.payments = (await cpGet('/api/coach/player-payments')).payments || []; } catch (e) { CP.payments = CP.payments || []; }
+  }
+  if (force || !CP.overview) {
+    try { CP.overview = await cpGet('/api/coach/fin/overview'); } catch (e) { CP.overview = CP.overview || null; }
+  }
+}
+
+/* ── sidebar badges: roster size, confirmed tryout registrations, overdue families ── */
+async function portalRefreshBadges(skipFetch) {
+  try {
+    const coachId = localStorage.getItem('coach_id') || (CP.coach && CP.coach._id);
+    const jobs = [];
+    if (!skipFetch || !CP.payments) jobs.push(cpGet('/api/coach/player-payments').then(d => { CP.payments = d.payments || []; }).catch(() => {}));
+    if (!CP.regs) jobs.push(cpGet('/api/coach/tryout-registrations').then(d => { CP.regs = d.registrations || []; }).catch(() => {}));
+    if (coachId && typeof dashRosterData !== 'undefined' && !dashRosterData.length && !CP.rosterCount)
+      jobs.push(fetch(`${API_BASE}/api/teams/${coachId}/roster`).then(r => r.json()).then(d => { CP.rosterCount = (d.players || []).length; }).catch(() => {}));
+    await Promise.all(jobs);
+  } catch (e) { /* badges are best-effort */ }
+  const roster = (typeof dashRosterData !== 'undefined' && dashRosterData.length) ? dashRosterData.length : (CP.rosterCount || 0);
+  const overdue = cpRegistered(CP.payments).filter(cpIsOverdue).length;
+  const regs = CP.regs ? cpConfirmedRegs(CP.regs).length : 0;
+  const set = (id, n, red) => {
+    const el = document.querySelector(`[data-badge="${id}"]`); if (!el) return;
+    el.hidden = !n; el.textContent = n || ''; el.classList.toggle('red', !!red);
+  };
+  set('roster', roster); set('tryouts', regs); set('financials', overdue, true);
+  if (CP_ALIASES[_activePanel] === 'tryouts' || _activePanel === 'tryouts') portalUpdateBand();
+}
+
+/* ── team switcher ─────────────────────────────────────────────── */
+async function portalToggleTeamMenu() {
+  const menu = document.getElementById('cp-team-menu');
+  const btn = document.getElementById('cp-team-btn');
+  if (!menu.hidden) { portalCloseMenus(); return; }
+  portalCloseMenus();
+  menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+  menu.innerHTML = '<div class="cp-team-menu-h">Loading teams…</div>';
+  const data = window.tsPortal ? await tsPortal.loadTeams() : null;
+  const coach = CP.coach;
+  const currentId = String((data && data.currentId) || coach._id || '');
+  const teams = (data && data.teams && data.teams.length) ? data.teams : [{ _id: currentId, teamName: coach.teamName, ageGroup: coach.ageGroup }];
+  menu.innerHTML = `
+    <div class="cp-team-menu-h">${teams.length > 1 ? 'Switch team' : 'Your team'}</div>
+    ${teams.map(t => {
+      const id = String(t._id), on = id === currentId;
+      return `<button type="button" role="menuitemradio" aria-checked="${on}" class="cp-team-opt${on ? ' on' : ''}" data-team="${esc(id)}">
+        <span class="cp-team-mark">${esc(cpTeamMark(t.teamName))}</span>
+        <span style="flex:1;min-width:0">${esc(t.teamName || 'Unnamed team')}${t.ageGroup ? ' (' + esc(t.ageGroup) + ')' : ''}</span>
+        ${on ? cpIcon('check', 14, '#1d3fc6', 2.4) : ''}</button>`;
+    }).join('')}
+    <div class="cp-inv-err" id="cp-team-err" style="padding:4px 10px"></div>
+    <div class="cp-team-add"><button type="button" class="cp-team-opt" id="cp-team-add">${cpIcon('plus', 15, null, 2.2)} Add a team</button></div>`;
+  menu.querySelectorAll('[data-team]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.team;
+    if (id === currentId) { portalCloseMenus(); return; }
+    menu.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    b.insertAdjacentHTML('beforeend', '<span class="cp-spin-sm"></span>');
+    try { await tsPortal.switchTo(id); }                         // reloads into the chosen team
+    catch (e) {
+      menu.querySelectorAll('button').forEach(x => { x.disabled = false; });
+      const sp = b.querySelector('.cp-spin-sm'); if (sp) sp.remove();
+      document.getElementById('cp-team-err').textContent = e.message || 'Could not switch team.';
+    }
+  }));
+  document.getElementById('cp-team-add').addEventListener('click', () => { portalCloseMenus(); if (window.tsPortal) tsPortal.openAddTeam(); });
+}
+
+/* ── HOME ──────────────────────────────────────────────────────── */
+async function portalLoadHome() {
+  const el = document.getElementById('panel-home');
+  if (!el) return;
+  if (!el.dataset.loaded) el.innerHTML = '<div class="cp-card"><div class="cp-empty">Loading…</div></div>';
+  const coach = CP.coach;
+  const coachId = localStorage.getItem('coach_id') || coach._id;
+  const safe = p => p.catch(() => null);
+  const [pay, fin, bud, ros, sch, tr, regs, ov] = await Promise.all([
+    safe(cpGet('/api/coach/player-payments')), safe(cpGet('/api/coach/financials')), safe(cpGet('/api/coach/budgets')),
+    safe(fetch(`${API_BASE}/api/teams/${coachId}/roster`).then(r => r.json())), safe(cpGet('/api/coach/schedule')),
+    safe(cpGet('/api/coach/tryouts')), safe(cpGet('/api/coach/tryout-registrations')), safe(cpGet('/api/coach/fin/overview')),
+  ]);
+  if (_activePanel !== 'home') return;
+  CP.payments = (pay && pay.payments) || CP.payments || [];
+  CP.regs = (regs && regs.registrations) || CP.regs;
+  CP.overview = ov || CP.overview;
+  const roster = (ros && ros.players) || [];
+  CP.rosterCount = roster.length;
+  const budgets = (bud && bud.budgets) || [];
+  const schedule = (sch && sch.schedule) || [];
+  const tryouts = (tr && tr.tryouts) || [];
+  const today = cpToday();
+  const payments = cpRegistered(CP.payments);
+  const overdue = payments.filter(cpIsOverdue);
+  const overdueAmt = overdue.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
+  const budget = (ov && ov.budget) || 0;
+  const collected = ov ? (ov.totalCollected || 0) : payments.reduce((s, p) => s + (parseFloat(p.amount_paid) || 0), 0);
+  const outstanding = ov ? (ov.balanceRemaining || 0) : payments.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
+  const needed = (ov && ov.budgetedPlayers) || 0;
+  const events = schedule.map(g => Object.assign({}, g, { _s: cpDate(g.startDate || g.date), _e: cpDate(g.endDate || g.startDate || g.date) }))
+    .filter(g => g._e && g._e >= today).sort((a, b) => a._s - b._s);
+  const next = events[0];
+  const daysTo = d => Math.round((d - today) / 864e5);
+  const upcomingTryouts = tryouts.filter(t => !t.archived && !isPastTryoutDate(t.date));
+  const draft = budgets[0] && (!budgets[0].status || budgets[0].status === 'draft') ? budgets[0] : null;
+  const asst = [coach.assistant1, coach.assistant2].filter(a => a && a.name).length;
+  const finSetup = fin ? fin.financials : undefined;
+
+  const kpis = [
+    { label: 'Roster', value: needed ? `${roster.length} <small>/ ${needed}</small>` : String(roster.length),
+      sub: needed ? (roster.length >= needed ? 'Roster spots filled' : `${needed - roster.length} paying spot${needed - roster.length === 1 ? '' : 's'} still open`) : 'Players on your roster',
+      pct: needed ? Math.min(100, roster.length / needed * 100) : 0, icon: 'roster', chip: '#e8edfb', ink: '#1d3fc6', go: 'roster' },
+    { label: 'Collected', value: cpMoney0(collected), cls: 'g',
+      sub: budget ? `${(collected / budget * 100).toFixed(1)}% of ${cpMoney0(budget)} budget` : 'No budget published yet',
+      pct: budget ? Math.min(100, collected / budget * 100) : 0, icon: 'financials', chip: '#e6f6ec', ink: '#16a34a', go: 'findashboard' },
+    { label: 'Outstanding', value: cpMoney0(outstanding), cls: outstanding > 0 ? 'r' : '',
+      sub: overdue.length ? `${overdue.length} famil${overdue.length === 1 ? 'y' : 'ies'} past deadline` : 'No families past the deadline',
+      pct: collected + outstanding > 0 ? outstanding / (collected + outstanding) * 100 : 0, icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' },
+    { label: 'Next event', value: next ? next._s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—',
+      sub: next ? esc(next.event || 'Event') : 'Nothing scheduled', pct: next ? Math.max(8, 100 - Math.min(100, daysTo(next._s) * 3)) : 0,
+      icon: 'schedule', chip: '#eef1f5', ink: '#0b1628', go: 'schedule' },
+  ];
+
+  const tasks = [];
+  if (overdue.length) tasks.push({ t: `${overdue.length} famil${overdue.length === 1 ? 'y is' : 'ies are'} past the payment deadline`,
+    s: `${cpMoney2(overdueAmt)} outstanding`, cta: 'View', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
+  if (!budgets.length) tasks.push({ t: 'No season budget yet', s: 'Build it in the Budget Calculator to set your player fee', cta: 'Build', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
+  else if (draft) tasks.push({ t: 'Budget draft isn’t published', s: `${cpMoney2(draft.total)} total · ${cpMoney2(draft.per_player)} per player`, cta: 'Review', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
+  if (fin && !finSetup) tasks.push({ t: 'Team financial setup isn’t saved', s: 'Families get a payment plan once it’s set up', cta: 'Set up', icon: 'financials', chip: '#e6f6ec', ink: '#15803d', go: 'financials' });
+  if (!upcomingTryouts.length) tasks.push({ t: 'No upcoming tryouts scheduled', s: 'Families can’t register until you add a session', cta: 'Schedule', icon: 'tryouts', chip: '#e8edfb', ink: '#1d3fc6', go: 'tryouts' });
+  if (asst < 2) tasks.push({ t: asst ? 'One assistant coach slot is open' : 'Assistant coaches aren’t set up', s: `${asst} of 2 shown on your team page`, cta: 'Add', icon: 'assistants', chip: '#eef1f5', ink: '#3b4658', go: 'assistants' });
+
+  const activity = [];
+  payments.forEach(p => {
+    const nm = p.player_name || 'A player';
+    if (p.registered_date) activity.push({ at: cpDate(p.registered_date), html: `${esc(nm)} joined the roster`, who: nm, pid: p._id });
+    if (p.deposit_paid && p.deposit_paid_date) activity.push({ at: cpDate(p.deposit_paid_date), html: `${esc(nm)} paid deposit <b class="g">${cpMoney2(p.deposit_amount)}</b>`, who: nm, pid: p._id });
+    (p.payment_history || []).filter(h => h.status !== 'Refunded').forEach(h =>
+      activity.push({ at: cpDate(h.paid_at), html: `${esc(nm)} paid <b class="g">${cpMoney2(h.amount)}</b>${h.invoice_number ? ' · ' + esc(h.invoice_number) : ''}`, who: nm, pid: p._id }));
+  });
+  const recent = activity.filter(a => a.at).sort((a, b) => b.at - a.at).slice(0, 6);
+
+  const quick = [['Add game / event', 'schedule', 'schedule'], ['Schedule tryout', 'tryouts', 'tryouts'], ['Update budget', 'calculator', 'calculator'], ['Team financials', 'financials', 'financials']];
+
+  el.dataset.loaded = '1';
+  el.innerHTML = `
+    <div class="cp-kpis">
+      ${kpis.map(k => `
+        <button type="button" class="cp-kpi" onclick="portalNav('${k.go}')">
+          <div class="cp-kpi-top"><span class="cp-kpi-label">${k.label}</span>
+            <span class="cp-kpi-chip" style="background:${k.chip};color:${k.ink}">${cpIcon(k.icon, 15, null, 2)}</span></div>
+          <div class="cp-kpi-val ${k.cls || ''}">${k.value}</div>
+          <div class="cp-kpi-sub">${k.sub}</div>
+          <div class="cp-kpi-bar"><i style="width:${k.pct.toFixed(1)}%;background:${k.ink}"></i></div>
+        </button>`).join('')}
+    </div>
+    <div class="cp-row">
+      <div class="cp-grow2" style="flex-basis:480px">
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Needs your attention</span>${tasks.length ? `<span class="cp-count">${tasks.length}</span>` : ''}</div>
+          ${tasks.length ? tasks.map(t => `
+            <div class="cp-li">
+              <span class="cp-li-ic" style="background:${t.chip};color:${t.ink}">${cpIcon(t.icon, 16, null, 2)}</span>
+              <div class="cp-li-main"><div class="cp-li-t">${t.t}</div><div class="cp-li-s">${t.s}</div></div>
+              <button type="button" class="cp-btn" onclick="portalNav('${t.go}')">${t.cta}</button>
+            </div>`).join('') : '<div class="cp-empty">You’re all caught up. 🎉</div>'}
+        </div>
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Coming up</span>
+            <button type="button" class="cp-link" onclick="portalNav('schedule')">Full schedule →</button></div>
+          ${events.length ? events.slice(0, 3).map(g => {
+            const d = daysTo(g._s);
+            const same = !g._e || g._e.getTime() === g._s.getTime();
+            const range = same ? g._s.getDate() : `${g._s.getDate()}–${g._e.getDate()}`;
+            return `<div class="cp-li">
+              <div class="cp-date"><div class="cp-date-m">${g._s.toLocaleDateString('en-US', { month: 'short' })}</div><div class="cp-date-d">${range}</div></div>
+              <div class="cp-li-main"><div class="cp-li-t">${esc(g.event || 'Event')}</div><div class="cp-li-s">${esc([g.city, g.state].filter(Boolean).join(', ') || 'Location TBD')}</div></div>
+              <span style="font-size:12.5px;color:#1d3fc6;font-weight:600">${d <= 0 ? 'Now' : d === 1 ? 'Tomorrow' : `In ${d} days`}</span>
+            </div>`; }).join('') : '<div class="cp-empty">Nothing on the schedule yet.</div>'}
+        </div>
+      </div>
+      <div class="cp-grow1">
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Quick actions</span></div>
+          <div class="cp-qa">${quick.map(q => `<button type="button" onclick="portalNav('${q[2]}')">${cpIcon(q[1], 18, '#1d3fc6', 1.9)}${q[0]}</button>`).join('')}</div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-card-head"><span class="cp-card-title">Recent activity</span></div>
+          ${recent.length ? recent.map((a, i) => `
+            <div class="cp-li cp-click" style="padding:11px 20px" onclick="portalOpenPlayer('${esc(a.pid)}')">
+              <span class="cp-av" style="background:${CP_AV[i % CP_AV.length]}">${esc(cpInitials(a.who))}</span>
+              <div class="cp-li-main"><div style="font-size:13.5px">${a.html}</div><div class="cp-li-s">${cpFmtDate(a.at)}</div></div>
+            </div>`).join('') : '<div class="cp-empty">No registrations or payments yet.</div>'}
+        </div>
+      </div>
+    </div>`;
+  portalRefreshBadges(true);
+}
+
+/* ── ROSTER (new design; edit/delete use the existing functions) ── */
+function portalRenderRoster(players) {
+  const list = players || (typeof dashRosterData !== 'undefined' ? dashRosterData : []) || [];
+  const tbody = document.getElementById('dash-roster-body');
+  if (!tbody) return;
+  CP.rosterCount = list.length;
+  const pays = (typeof _playerPayments !== 'undefined' && _playerPayments.length) ? _playerPayments : (CP.payments || []);
+  const payFor = p => pays.find(x => x.player_id && String(x.player_id) === String(p._id)) || pays.find(x => cpNorm(x.player_name) === cpNorm(p.name));
+
+  // position chips
+  const counts = {};
+  list.forEach(p => { if (p.position) counts[p.position] = (counts[p.position] || 0) + 1; });
+  if (CP.rosterPos && !counts[CP.rosterPos]) CP.rosterPos = '';
+  const chips = document.getElementById('rs-chips');
+  if (chips) chips.innerHTML = `<button type="button" class="${!CP.rosterPos ? 'on' : ''}" onclick="portalRosterPos('')">All players <span>${list.length}</span></button>` +
+    Object.keys(counts).map(k => `<button type="button" class="${CP.rosterPos === k ? 'on' : ''}" onclick="portalRosterPos('${esc(k)}')">${esc(k)} <span>${counts[k]}</span></button>`).join('');
+
+  const q = cpNorm((document.getElementById('rs-q') || {}).value);
+  const shown = list.filter(p => (!CP.rosterPos || p.position === CP.rosterPos) &&
+    (!q || [p.name, p.email, p.city, p.jersey].some(v => cpNorm(v).includes(q))));
+  CP.rosterShown = shown;
+  const exp = document.getElementById('rs-export'); if (exp) exp.disabled = !shown.length;
+
+  if (!shown.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="cp-empty">${list.length ? 'No players match your search.' : 'No players have registered yet.'}</div></td></tr>`;
+  } else {
+    tbody.innerHTML = shown.map((p, i) => {
+      const pay = payFor(p);
+      const fee = parseFloat(pay && pay.total_fee) || 0, paid = parseFloat(pay && pay.amount_paid) || 0, bal = parseFloat(pay && pay.balance) || 0;
+      return `<tr id="prow-${esc(p._id)}"${pay ? ` class="cp-click" onclick="portalOpenPlayer('${esc(pay._id)}')"` : ''}>
+        <td><div class="cp-pname">
+          <span class="cp-av" style="background:${CP_AV[i % CP_AV.length]}">${esc(cpInitials(p.name))}</span>
+          <div><div class="cp-pname-n">${esc(p.name)}${p.jersey ? ` <span>#${esc(p.jersey)}</span>` : ''}</div>
+            <div class="cp-li-s">${esc(p.email || p.cell || '—')}</div></div></div></td>
+        <td>${p.position ? `<span class="cp-badge blue">${esc(p.position)}</span>` : '—'}</td>
+        <td>${esc(p.gradYear || '—')}</td>
+        <td>${esc(p.hw || '—')}</td>
+        <td>${esc([p.city, p.state].filter(Boolean).join(', ') || '—')}</td>
+        <td>${pay ? `<div style="font-weight:600;color:${bal > 0 ? '#c8102e' : '#15803d'}">${cpMoney2(bal)}</div>
+          <div class="cp-minibar"><i style="width:${fee ? Math.min(100, paid / fee * 100) : 0}%"></i></div>` : '<span class="cp-li-s">—</span>'}</td>
+        <td class="num" style="white-space:nowrap" onclick="event.stopPropagation()">
+          <button type="button" class="cp-btn" onclick="openEditPlayer('${esc(p._id)}')">Edit</button>
+          <button type="button" class="cp-btn ghost-danger" onclick="deletePlayer('${esc(p._id)}')">Delete</button>
+        </td></tr>`;
+    }).join('');
+  }
+  const foot = document.getElementById('rs-foot');
+  const need = CP.overview && CP.overview.budgetedPlayers ? Math.max(0, CP.overview.budgetedPlayers - list.length) : null;
+  if (foot) foot.innerHTML = `<span>${shown.length} of ${list.length} players${list.some(payFor) ? ' · Click a player to open their record' : ''}</span>` +
+    (need != null ? `<span>${need} open spot${need === 1 ? '' : 's'}</span>` : '');
+  portalRefreshBadges(true);
+}
+function portalRosterPos(pos) { CP.rosterPos = pos; portalRenderRoster(); }
+
+/** Roster CSV, client-side (no backend needed). */
+function portalRosterExport() {
+  const rows = CP.rosterShown || [];
+  const cols = [['Player', 'name'], ['Jersey', 'jersey'], ['Grad year', 'gradYear'], ['Position', 'position'], ['HT/WT', 'hw'],
+    ['City', 'city'], ['State', 'state'], ['Email', 'email'], ['Cell', 'cell']];
+  const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const csv = [cols.map(c => q(c[0])).join(','), ...rows.map(r => cols.map(c => q(r[c[1]])).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `${String((CP.coach && CP.coach.teamName) || 'roster').replace(/[^\w-]+/g, '-')}-roster.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ── TRYOUT PIPELINE (UI from the design; only "Registered" is live data) ──
+   ROADMAP: add stages (evaluated / offered / committed) to registrations, then enable moving cards. */
+async function portalRenderPipeline() {
+  const el = document.getElementById('panel-pipeline');
+  if (!el) return;
+  if (!CP.regs) {
+    el.innerHTML = '<div class="cp-card"><div class="cp-empty">Loading…</div></div>';
+    try { CP.regs = (await cpGet('/api/coach/tryout-registrations')).registrations || []; } catch (e) { CP.regs = []; }
+    portalUpdateBand();
+  }
+  const regs = cpConfirmedRegs(CP.regs);
+  const lanes = [['registered', 'Registered', '#1d3fc6'], ['evaluated', 'Evaluated', '#7c3aed'], ['offered', 'Offered', '#b45309'], ['committed', 'Committed', '#16a34a']];
+  el.innerHTML = `
+    <div class="cp-card">
+      <div class="cp-card-head"><div><div class="cp-card-title">Tryout pipeline</div>
+        <div class="cp-card-sub">Move prospects from registration to roster. Moving players between stages is coming soon — for now the board shows who registered.</div></div></div>
+      <div class="cp-card-body"><div class="cp-board">
+        ${lanes.map(([id, label, color]) => {
+          const list = id === 'registered' ? regs : [];
+          return `<div class="cp-lane" style="--lane:${color}">
+            <div class="cp-lane-h"><span>${label}</span><span class="cp-lane-n">${list.length}</span></div>
+            ${list.map(r => `
+              <div class="cp-pcard">
+                <div class="cp-pcard-top">
+                  <span class="cp-av" style="background:${color}">${esc(cpInitials(r.player_name))}</span>
+                  <div style="min-width:0"><div style="font-weight:600;font-size:13.5px">${esc(r.player_name || '—')}</div>
+                    <div class="cp-li-s">${esc([r.age ? 'Age ' + r.age : '', r.grad_year ? 'Class of ' + r.grad_year : ''].filter(Boolean).join(' · ') || r.email || '')}</div></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px">
+                  ${[r.pos1, r.pos2].filter(Boolean).length ? `<span class="cp-badge blue">${esc([r.pos1, r.pos2].filter(Boolean).join(' / '))}</span>` : '<span></span>'}
+                  <span class="cp-li-s">${esc(r.tryout_date || '')}</span>
+                </div>
+              </div>`).join('')}
+            ${list.length ? '' : `<div class="cp-lane-empty">${id === 'registered' ? 'No registrations yet' : 'Coming soon'}</div>`}
+          </div>`;
+        }).join('')}
+      </div></div>
+    </div>`;
+}
+
+/* ── PUBLIC PREVIEW cards (My Profile / Team Details) ──────────── */
+async function portalRenderPreview(kind) {
+  const box = document.getElementById('cp-preview-' + kind);
+  if (!box) return;
+  try { const d = await cpGet('/api/coach/me'); if (d.coach) CP.coach = d.coach; } catch (e) { /* use what we have */ }
+  const c = CP.coach;
+  const name = [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Coach';
+  const details = String(c.teamDetails || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const clip = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+  box.innerHTML = `
+    <div class="cp-card-head"><div><div class="cp-card-title">Public preview</div><div class="cp-card-sub">How families see this on your team page</div></div></div>
+    <div class="cp-card-body">${kind === 'profile' ? `
+      <div style="text-align:center">
+        ${c.image ? `<img src="${esc(c.image)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block">`
+                  : `<div class="cp-av" style="width:96px;height:96px;font-size:30px;margin:0 auto 12px;background:#0b1628">${esc(cpInitials(name))}</div>`}
+        <div style="font-family:Oswald,sans-serif;font-weight:600;font-size:20px;text-transform:uppercase;color:#0b1628">${esc(name)}</div>
+        <div class="cp-li-s" style="margin-bottom:12px">Head Coach${c.teamName ? ' · ' + esc(c.teamName) : ''}</div>
+        ${c.bio ? `<p style="font-size:13.5px;color:#3b4658;line-height:1.55;text-align:left;margin:0">${esc(clip(c.bio, 260))}</p>` : ''}
+        ${(c.emailPublic || c.phonePublic) ? `<div style="margin-top:12px;font-size:13px;color:#1d3fc6;text-align:left">
+          ${c.emailPublic ? `<div>${esc(c.emailPublic)}</div>` : ''}${c.phonePublic ? `<div>${esc(c.phonePublic)}</div>` : ''}</div>` : ''}
+      </div>` : `
+      <div style="background:#0b1628;color:#fff;border-radius:10px;padding:18px 18px 16px;margin-bottom:12px">
+        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9fb2d9;font-weight:600">${esc([c.ageGroup, c.state].filter(Boolean).join(' · ') || 'Team')}</div>
+        <div style="font-family:Oswald,sans-serif;font-weight:600;font-size:22px;text-transform:uppercase;margin-top:4px">${esc(c.teamName || 'Your team')}</div>
+        <span class="cp-badge ${c.registerEnabled === false ? 'grey' : 'green'}" style="margin-top:10px">${c.registerEnabled === false ? 'Registration closed' : 'Registration open'}</span>
+      </div>
+      <p style="font-size:13.5px;color:#3b4658;line-height:1.55;margin:0">${details ? esc(clip(details, 320)) : '<span class="cp-li-s">No team details written yet.</span>'}</p>`}
+    </div>`;
+}
+
+
+/** After My Profile / Team Details save: refresh the sidebar, band link and preview card. */
+function portalCoachUpdated(payload) {
+  if (!CP.coach) return;
+  Object.assign(CP.coach, payload || {});
+  const c = CP.coach;
+  const fullName = [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Coach';
+  const set = (sel, v) => { const el = document.querySelector(sel); if (el) el.textContent = v; };
+  set('#cp-team-btn .cp-team-name', c.teamName || 'My Team');
+  set('#cp-team-btn .cp-team-sub', [c.lastName, c.ageGroup].filter(Boolean).join(' · ') || 'Head Coach');
+  set('#cp-team-btn .cp-team-mark', cpTeamMark(c.teamName));
+  set('#cp-user .cp-user-name', fullName);
+  const av = document.querySelector('#cp-user span.cp-user-av'); if (av) av.textContent = cpInitials(fullName);
+  const act = document.getElementById('cp-band-action');
+  if (act && c.teamName) act.href = '/' + encodeURIComponent(c.teamName.trim().replace(/\s+/g, '-'));
+  if (_activePanel === 'profile' || _activePanel === 'teamdetails') portalRenderPreview(_activePanel);
+}
 </script>
 </body>
 </html>
