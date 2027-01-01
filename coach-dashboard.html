@@ -3219,6 +3219,7 @@ async function saveEditPlayer() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Failed');
     closeEditModal();
+    _tfRosterCache = {};
     await loadDashRoster();
   } catch(err) { alert('Error: ' + err.message); }
   finally { btn.textContent = 'Save Changes'; btn.disabled = false; }
@@ -4882,9 +4883,11 @@ async function tfReminderPlan(pid, fresh = true, opts = {}) {
   // A partly paid open invoice may be a payment in progress — never void it automatically
   const part = live.find(i => (parseFloat(i.paidAmount) || 0) > 0);
   if (part) return { p, block: `${tfInvLabel(part) || 'An open invoice'} is partly paid. Review it on the player page instead` };
+  // Always the family's CURRENT email from the roster (father → mother → player), never the address on an old invoice —
+  // the coach may have changed it. Single sends re-read the roster; bulk re-reads it once at the start.
+  if (fresh) _tfRosterCache = {};
   const r = await tfGetRosterPlayer(p) || {};
-  const to = (live.find(i => i.sendTo && i.status === 'sent') || live.find(i => i.sendTo) || {}).sendTo
-          || r.fatherEmail || r.motherEmail || r.email || p.email || '';
+  const to = r.fatherEmail || r.motherEmail || r.email || p.email || '';
   if (!to) return { p, block: 'No parent or player email on file' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { p, block: `The family email “${to}” doesn’t look valid` };
   const amount = Math.round((parseFloat(p.balance) || 0) * 100) / 100;
@@ -4959,11 +4962,11 @@ async function tfResendReminder(pid) {
     if (plan.block) return tfNotice('Can’t send a reminder', esc(plan.block) + '.');
     const rem = tfReminderInv(pid);
     const remDue = rem && tfParseDate(rem.dueDate);
-    const same = rem && plan.live.length === 1 && Math.abs((parseFloat(rem.amount) || 0) - (parseFloat(rem.paidAmount) || 0) - plan.amount) < 0.01
+    const same = rem && (rem.sendTo || '').toLowerCase() === plan.to.toLowerCase() && plan.live.length === 1 && Math.abs((parseFloat(rem.amount) || 0) - (parseFloat(rem.paidAmount) || 0) - plan.amount) < 0.01
               && remDue && remDue >= plan.today;
     let sent = false;
     if (same) {
-      const to = rem.sendTo || plan.to;
+      const to = plan.to;
       await tfDialog({
         title: 'Resend reminder?', okLabel: 'Resend',
         html: `Resend <b>${esc(tfInvLabel(rem))}</b> (${'$' + plan.amount.toFixed(2)}, due ${esc(tfFmtDate(remDue))}) to <b>${esc(to)}</b>? Same invoice and pay link.`,
@@ -4974,7 +4977,7 @@ async function tfResendReminder(pid) {
     } else {
       await tfDialog({
         title: 'Resend reminder?', okLabel: 'Send new reminder',
-        html: (rem ? 'The balance or due date has changed since the last reminder, so a fresh one is needed.<br><br>' : '') + tfRemPlanHtml(plan),
+        html: (rem ? 'The balance, due date or family email has changed since the last reminder, so a fresh one is needed.<br><br>' : '') + tfRemPlanHtml(plan),
         busyTitle: 'Sending…', busyHtml: `Sending the reminder to <b>${esc(plan.to)}</b>`, errorTitle: 'Reminder not sent',
         action: async () => { const r = await tfReminderSend(plan); sent = true;
           return { title: 'Reminder sent', html: `New invoice sent to <b>${esc(plan.to)}</b>, due ${esc(tfFmtDate(plan.due))}.`
@@ -4990,7 +4993,7 @@ async function tfSendReminders() {
   if (_tfRemBusy.has('*')) return;
   _tfRemBusy.add('*');
   try {
-    try { await tfFreshPayment(''); await tfLoadReminderState(_playerPayments, true); }
+    try { _tfRosterCache = {}; await tfFreshPayment(''); await tfLoadReminderState(_playerPayments, true); }
     catch (e) { return tfNotice('Reminders not sent', esc(e.message), 'err', 'err'); }
     const targets = _playerPayments.filter(p => (p.status === 'Paid' || p.status === 'Partial') && tfIsOverdueP(p) && !tfRemBlock(p));
     if (!targets.length) { renderARTable(); return tfNotice('Nothing to send', 'No overdue families to remind.', 'ok', 'ok'); }
