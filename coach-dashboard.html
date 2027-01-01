@@ -1664,6 +1664,37 @@ body .cp-ts-list .msg:empty { display: none; }
 @keyframes cpHit { 0%, 30% { background: #fff4c2; } 100% { background: transparent; } }
 .cp-se.cp-hit { animation: cpHit 2.2s ease-out; }
 
+/* Payment reminders */
+body .tf-acts { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+body #panel-financials .tf-btn.tf-btn-red { background: #c8102e; border-color: #c8102e; color: #fff; }
+body #panel-financials .tf-btn.tf-btn-red:hover { background: #a50d26; border-color: #a50d26; }
+body #panel-financials .tf-acts .tf-btn { white-space: nowrap; }
+body #panel-financials .tf-acts { justify-content: flex-end; }
+body .tf-rem-sent { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 600; color: #15803d; white-space: nowrap; }
+body .tf-card-head #tf-rem-all { margin-left: auto; }
+body .tfp-rem-note:empty { display: none; }
+body .tfp-rem-note { margin-top: 4px; }
+/* Notifications */
+.cp-notif-wrap { position: relative; }
+.cp-notif-dot { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #c8102e; color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid #fff; pointer-events: none; }
+.cp-notif { position: absolute; top: calc(100% + 8px); right: -60px; width: 390px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid #e2e6ee;
+  border-radius: 12px; box-shadow: 0 16px 40px rgba(14,23,41,.16); z-index: 90; overflow: hidden; text-align: left; }
+.cp-nt-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #eef1f5; font-weight: 700; font-size: 15px; color: #0e1729; }
+.cp-nt-all { background: none; border: 0; color: #1d3fc6; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
+.cp-nt-body { max-height: 460px; overflow-y: auto; }
+.cp-nt-g { padding: 12px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a94a6; }
+.cp-nt { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 10px 16px; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: #0e1729; }
+.cp-nt:hover { background: #f6f8fb; }
+.cp-nt.unread { background: #f4f7ff; }
+.cp-nt.unread:hover { background: #ebf0ff; }
+.cp-nt-ic { flex: 0 0 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
+.cp-nt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-nt-t { font-size: 13.5px; line-height: 1.35; }
+.cp-nt-t b.g { color: #15803d; } .cp-nt-t b.r { color: #c8102e; }
+.cp-nt-s { font-size: 12px; color: #6b7587; }
+.cp-nt-dot { flex: 0 0 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #1d3fc6; }
+@media (max-width: 640px) { .cp-notif { position: fixed; top: 60px; right: 12px; left: 12px; width: auto; } }
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -1686,7 +1717,11 @@ body .cp-ts-list .msg:empty { display: none; }
         <!-- Global search: players, events, pages (portalSearchInit) -->
         <div class="cp-search" id="cp-search"></div>
         <!-- ROADMAP: notifications — UI kept, not wired up yet -->
-        <button type="button" class="cp-iconbtn cp-soon" data-soon="Notifications are coming soon" disabled aria-label="Notifications (coming soon)" id="cp-bell"></button>
+        <div class="cp-notif-wrap" id="cp-notif-wrap">
+          <button type="button" class="cp-iconbtn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" id="cp-bell" onclick="portalNotifToggle()"></button>
+          <span class="cp-notif-dot" id="cp-notif-dot" hidden></span>
+          <div class="cp-notif" id="cp-notif" role="dialog" aria-label="Notifications" hidden></div>
+        </div>
         <div style="position:relative;flex:none" id="cp-new-wrap">
           <button type="button" class="cp-newbtn" id="cp-new-btn" aria-expanded="false"><span>+</span>New</button>
           <div class="cp-menu" role="menu" id="cp-new-menu" hidden></div>
@@ -2305,6 +2340,7 @@ function renderDashboard(coach){
       <div class="tf-card">
         <div class="tf-card-head">
           <span class="tf-card-title">Accounts Receivable &mdash; Player Balances</span>
+          <span id="tf-rem-all"></span>
         </div>
         <div class="tf-sum">
           <div><span>Expected </span><b id="fin-stat-expected">$0.00</b></div>
@@ -3970,6 +4006,7 @@ async function loadFinancials() {
       }
     }
     renderARTable();
+    tfLoadReminderState(_playerPayments, true).then(() => { renderARTable(); if (typeof portalNotifRefresh === 'function') portalNotifRefresh(); });
   } catch(err) { console.error('loadFinancials:', err); }
 }
 
@@ -3993,6 +4030,7 @@ function renderARTable() {
 
   if (!_paidPayments.length) {
     tbody.innerHTML = '<tr><td colspan="7"><div class="no-ar-state">No player payment records yet. Players will appear here when they register.</div></td></tr>';
+    const all = document.getElementById('tf-rem-all'); if (all) all.innerHTML = '';
     return;
   }
 
@@ -4016,6 +4054,12 @@ function renderARTable() {
       statusCls = overdue ? 'tf-b-overdue' : 'tf-b-partial';
       statusTxt = overdue ? 'Overdue' : 'Partial';
     }
+    // Overdue → Send reminder, or "Reminder sent <date>" + Resend once one is open
+    const canRem = statusTxt === 'Overdue' && !tfRemBlock(p);
+    const rem = statusTxt === 'Overdue' ? tfReminderInv(p._id) : null;
+    const remBtn = !canRem ? '' : rem
+      ? `<button type="button" class="tf-btn" onclick="tfResendReminder('${p._id}')">Resend</button>`
+      : `<button type="button" class="tf-btn tf-btn-red" onclick="tfSendReminder('${p._id}')">Send reminder</button>`;
 
     return `
       <tr>
@@ -4024,10 +4068,19 @@ function renderARTable() {
         <td>${depHtml}</td>
         <td class="tf-pf"><b>${fmt2(paid)}</b> <span>/ ${fmt0(fee)}</span><span class="tf-mini"><i style="width:${pct.toFixed(1)}%"></i></span></td>
         <td class="tf-bal ${balance > 0 ? '' : 'zero'}">${fmt2(balance)}</td>
-        <td><span class="tf-badge ${statusCls}">${statusTxt}</span></td>
-        <td><button type="button" class="tf-btn" onclick="tfOpenPlayer('${p._id}')">View details</button></td>
+        <td><span class="tf-badge ${statusCls}">${statusTxt}</span>${rem ? `<div class="tf-rem-sent">${TF_CHECK}Reminder sent ${esc(tfRemShort(tfRemSentAt(rem)))}</div>` : ''}</td>
+        <td><div class="tf-acts"><button type="button" class="tf-btn" onclick="tfOpenPlayer('${p._id}')">View details</button>${remBtn}</div></td>
       </tr>`;
   }).join('');
+  // Bulk button: overdue families that don't have an open reminder yet
+  const all = document.getElementById('tf-rem-all');
+  if (all) {
+    const od = _paidPayments.filter(p => tfIsOverdueP(p) && !tfRemBlock(p));
+    const todo = od.filter(p => !tfReminderInv(p._id));
+    all.innerHTML = !od.length ? '' : todo.length
+      ? `<button type="button" class="tf-btn tf-btn-red" onclick="tfSendReminders()">Send reminders (${todo.length})</button>`
+      : `<span class="tf-rem-sent">${TF_CHECK}All overdue families reminded</span>`;
+  }
 }
 
 
@@ -4268,12 +4321,13 @@ function tfPlayerHtml(p, r) {
           <span class="tfp-chip ${stCls} caps">${stTxt}</span>
         </div>
         <div class="tfp-meta">${esc([town, p.registered_date ? 'Registered ' + tfFmtDate(p.registered_date) : ''].filter(Boolean).join(' · '))}</div>
+        <div class="tfp-rem-note" id="tfp-rem-note">${tfReminderNoteHtml(p)}</div>
       </div>
       <div class="tfp-actions">
         ${(() => { const to = [r.fatherEmail, r.motherEmail, r.email, p.email].filter(Boolean); return to.length
           ? `<a class="cp-btn lg" href="mailto:${esc(to.join(','))}">Email family</a>` : ''; })()}
-        <!-- ROADMAP: reminder email + offline payments need backend endpoints -->
-        <button type="button" class="cp-btn lg cp-soon" data-soon="Payment reminders are coming soon" disabled>Send reminder</button>
+        <span id="tfp-rem-slot" data-pid="${esc(p._id)}">${tfReminderBtnHtml(p)}</span>
+        <!-- ROADMAP: offline payments need a backend endpoint -->
         <button type="button" class="cp-btn lg red cp-soon" data-soon="Recording offline payments is coming soon" disabled>Record payment</button>
       </div>
     </div>
@@ -4532,6 +4586,7 @@ function tfRenderInvoiceRows(pid) {
   if (body) body.innerHTML = tfInvoiceTbody(pid);
   const cnt = document.getElementById('tfp-inv-count');
   if (cnt) cnt.textContent = tfInvCountLabel(pid);
+  tfPaintReminder(pid);
 }
 async function tfLoadInvoices(pid) {
   try {
@@ -4737,6 +4792,226 @@ async function tfQuickSendBalance(pid) {
     },
   });
   if (id) await tfAfterInvoiceChange(pid, `Invoice sent to ${to}.`, id);
+}
+
+/* ── PAYMENT REMINDERS ──
+   A reminder = one new GHL invoice for the player's CURRENT remaining balance, due 7 days after it is sent.
+   The balance is re-fetched from the backend right before sending (partial invoices may have been paid since the
+   page loaded). After the new invoice is emailed, every other open (unpaid) invoice for that player is voided so the
+   family only ever has one bill. The player stays "Overdue" (their deadline has passed) with "Reminder sent <date>". */
+const TF_REMINDER_DESC = 'Payment reminder — remaining balance';
+const _tfRemBusy = new Set();
+const tfIsLiveInv = i => i.status === 'draft' || i.status === 'sent';
+function tfRemLocal() { try { return JSON.parse(localStorage.getItem('tf_rem_sent') || '{}'); } catch (e) { return {}; } }
+function tfRemMark(id) { if (!id) return; try { const m = tfRemLocal(); m[id] = new Date().toISOString(); localStorage.setItem('tf_rem_sent', JSON.stringify(m)); } catch (e) { /* private mode */ } }
+function tfRemSentAt(inv) {
+  const c = [tfRemLocal()[inv._id], inv.lastSentAt, inv.sentAt, inv.emailedAt, inv.createdAt].map(v => v ? new Date(v) : null).filter(d => d && !isNaN(d));
+  return c.length ? new Date(Math.max(...c)) : null;
+}
+/** Latest open reminder invoice for a player (null if none was sent, or it was paid / voided). */
+function tfReminderInv(pid) {
+  return (_tfInvoices[pid] || []).filter(i => i.status === 'sent' && i.description === TF_REMINDER_DESC)
+    .sort((a, b) => (tfRemSentAt(b) || 0) - (tfRemSentAt(a) || 0))[0] || null;
+}
+const tfRemShort = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+function tfIsOverdueP(p) {
+  const bal = parseFloat(p.balance) || 0;
+  if (p.status === 'Paid' || bal <= 0) return false;
+  const dl = tfParseDate(p.payment_deadline), t = new Date(); t.setHours(0,0,0,0);
+  return !!(dl && dl < t);
+}
+/** Why a reminder can't be sent ('' = it can). */
+function tfRemBlock(p) {
+  if (!p || p.status === 'Paid' || !((parseFloat(p.balance) || 0) > 0)) return 'Nothing left to pay';
+  if (Array.isArray(p.payment_plan) && p.payment_plan.length) return 'On monthly payments — charged automatically';
+  return '';
+}
+async function tfFetchInvoices(pid) {
+  const res = await fetch(`${API_BASE}/api/coach/invoices?playerPaymentId=${encodeURIComponent(pid)}`, { headers: authH() });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to load invoices');
+  _tfInvoices[pid] = data.invoices || [];
+  return _tfInvoices[pid];
+}
+/** Invoices for every overdue family (for "Reminder sent" labels + notifications). */
+async function tfLoadReminderState(list, force) {
+  const todo = (list || []).filter(p => (p.status === 'Paid' || p.status === 'Partial') && tfIsOverdueP(p) && (force || !(p._id in _tfInvoices)));
+  await Promise.all(todo.map(p => tfFetchInvoices(p._id).catch(() => { _tfInvoices[p._id] = _tfInvoices[p._id] || []; })));
+  return todo.length;
+}
+/** Up-to-date payment record straight from the backend (balance may have changed since the page loaded). */
+async function tfFreshPayment(pid) {
+  const res = await fetch(`${API_BASE}/api/coach/player-payments`, { headers: authH() });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Could not load the latest balance');
+  _playerPayments = data.payments || [];
+  if (typeof CP !== 'undefined') CP.payments = _playerPayments;
+  return _playerPayments.find(x => String(x._id) === String(pid)) || null;
+}
+/** Everything needed to send a reminder, using live data. fresh=false reuses a just-fetched payments list. */
+async function tfReminderPlan(pid, fresh = true) {
+  const p = fresh ? await tfFreshPayment(pid) : _playerPayments.find(x => String(x._id) === String(pid));
+  if (!p) return { block: 'Player payment record not found' };
+  const block = tfRemBlock(p);
+  if (block) return { p, block };
+  const invs = await tfFetchInvoices(pid);
+  const live = invs.filter(tfIsLiveInv);
+  const r = await tfGetRosterPlayer(p) || {};
+  const to = (live.find(i => i.sendTo && i.status === 'sent') || live.find(i => i.sendTo) || {}).sendTo
+          || r.fatherEmail || r.motherEmail || r.email || p.email || '';
+  if (!to) return { p, block: 'No parent or player email on file' };
+  const amount = Math.round((parseFloat(p.balance) || 0) * 100) / 100;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due = new Date(today.getTime() + 7 * 864e5);
+  return { p, to, live, amount, today, due, name: p.player_name || 'this player' };
+}
+/** Create + email the new invoice, then void the other open ones. Throws if the new invoice wasn't emailed
+    (in that case nothing is voided, so the family still has their existing bill). */
+async function tfReminderSend(plan) {
+  const amt = '$' + plan.amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const data = await tfInvApi('POST', '', {
+    playerPaymentId: plan.p._id, send: true, sendTo: plan.to, description: TF_REMINDER_DESC, amount: plan.amount,
+    issueDate: tfLabelDate(tfIsoDate(plan.today)), dueDate: tfLabelDate(tfIsoDate(plan.due)),
+    note: `Reminder: your remaining balance of ${amt} is past due. Please pay by ${tfLabelDate(tfIsoDate(plan.due))}.`,
+  });
+  const inv = data.invoice || {};
+  if (!data.emailed) throw new Error(`The reminder invoice couldn’t be emailed${data.error ? ': ' + data.error : '.'} It was saved as a draft and the old invoice was left as it is.`);
+  tfRemMark(inv._id);
+  const voided = [], notVoided = [];
+  for (const old of plan.live) {
+    if (String(old._id) === String(inv._id)) continue;
+    try { await tfInvApi('POST', `/${old._id}/cancel`); voided.push(tfInvLabel(old)); }
+    catch (e) { notVoided.push(tfInvLabel(old) + ' (' + e.message + ')'); }
+  }
+  await tfFetchInvoices(plan.p._id).catch(() => {});
+  return { inv, voided, notVoided };
+}
+function tfRemPlanHtml(plan) {
+  const amt = '$' + plan.amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const olds = plan.live.map(tfInvLabel).filter(Boolean);
+  return `A new invoice for <b>${amt}</b> (${esc(plan.name)}’s remaining balance), due <b>${esc(tfFmtDate(plan.due))}</b>, will be emailed to <b>${esc(plan.to)}</b>.`
+    + (plan.live.length ? `<br><br>Their open invoice${plan.live.length > 1 ? 's' : ''} ${olds.length ? '<b>' + olds.map(esc).join(', ') + '</b> ' : ''}will be voided so the family only has this one to pay.` : '');
+}
+async function tfAfterReminder(pid) {
+  if (typeof renderARTable === 'function') renderARTable();
+  const prof = document.getElementById('tf-player-view');
+  if (prof && prof.style.display !== 'none' && prof.querySelector(`[data-pid="${pid}"]`)) tfRerenderPlayer(pid);
+  if (typeof portalRefreshBadges === 'function') portalRefreshBadges(true);
+  if (typeof portalNotifRefresh === 'function') portalNotifRefresh();
+}
+async function tfSendReminder(pid) {
+  if (_tfRemBusy.has(pid)) return;
+  _tfRemBusy.add(pid);
+  try {
+    let plan;
+    try { plan = await tfReminderPlan(pid); } catch (e) { return tfNotice('Reminder not sent', esc(e.message), 'err', 'err'); }
+    if (plan.block) return tfNotice('Can’t send a reminder', esc(plan.block) + '.');
+    let sent = false;
+    await tfDialog({
+      title: 'Send payment reminder?', html: tfRemPlanHtml(plan), okLabel: 'Send reminder',
+      busyTitle: 'Sending…', busyHtml: `Sending the reminder to <b>${esc(plan.to)}</b>`, errorTitle: 'Reminder not sent',
+      action: async () => {
+        const r = await tfReminderSend(plan); sent = true;
+        return { title: 'Reminder sent', html: `Invoice sent to <b>${esc(plan.to)}</b>, due ${esc(tfFmtDate(plan.due))}.`
+          + (r.voided.length ? `<br>Voided: ${r.voided.map(esc).join(', ')}.` : '')
+          + (r.notVoided.length ? `<br><span style="color:#c8102e">Couldn’t void: ${r.notVoided.map(esc).join(', ')}. Cancel it from the player’s invoices.</span>` : '') };
+      },
+    });
+    if (sent) await tfAfterReminder(pid);
+  } finally { _tfRemBusy.delete(pid); }
+}
+/** Resend: same invoice + pay link while it still matches the balance and isn't past due; otherwise a fresh reminder. */
+async function tfResendReminder(pid) {
+  if (_tfRemBusy.has(pid)) return;
+  _tfRemBusy.add(pid);
+  try {
+    let plan;
+    try { plan = await tfReminderPlan(pid); } catch (e) { return tfNotice('Reminder not sent', esc(e.message), 'err', 'err'); }
+    if (plan.block) return tfNotice('Can’t send a reminder', esc(plan.block) + '.');
+    const rem = tfReminderInv(pid);
+    const remDue = rem && tfParseDate(rem.dueDate);
+    const same = rem && plan.live.length === 1 && Math.abs((parseFloat(rem.amount) || 0) - (parseFloat(rem.paidAmount) || 0) - plan.amount) < 0.01
+              && remDue && remDue >= plan.today;
+    let sent = false;
+    if (same) {
+      const to = rem.sendTo || plan.to;
+      await tfDialog({
+        title: 'Resend reminder?', okLabel: 'Resend',
+        html: `Resend <b>${esc(tfInvLabel(rem))}</b> (${'$' + plan.amount.toFixed(2)}, due ${esc(tfFmtDate(remDue))}) to <b>${esc(to)}</b>? Same invoice and pay link.`,
+        busyTitle: 'Resending…', busyHtml: `Sending the reminder to <b>${esc(to)}</b>`, errorTitle: 'Reminder not sent',
+        action: async () => { await tfInvApi('POST', `/${rem._id}/send`); tfRemMark(rem._id); sent = true; await tfFetchInvoices(pid).catch(() => {});
+          return { title: 'Reminder resent', html: `Invoice sent to <b>${esc(to)}</b> again.` }; },
+      });
+    } else {
+      await tfDialog({
+        title: 'Resend reminder?', okLabel: 'Send new reminder',
+        html: (rem ? 'The balance or due date has changed since the last reminder, so a fresh one is needed.<br><br>' : '') + tfRemPlanHtml(plan),
+        busyTitle: 'Sending…', busyHtml: `Sending the reminder to <b>${esc(plan.to)}</b>`, errorTitle: 'Reminder not sent',
+        action: async () => { const r = await tfReminderSend(plan); sent = true;
+          return { title: 'Reminder sent', html: `New invoice sent to <b>${esc(plan.to)}</b>, due ${esc(tfFmtDate(plan.due))}.`
+            + (r.voided.length ? `<br>Voided: ${r.voided.map(esc).join(', ')}.` : '')
+            + (r.notVoided.length ? `<br><span style="color:#c8102e">Couldn’t void: ${r.notVoided.map(esc).join(', ')}.</span>` : '') }; },
+      });
+    }
+    if (sent) await tfAfterReminder(pid);
+  } finally { _tfRemBusy.delete(pid); }
+}
+/** Bulk: every overdue family without an open reminder. Balances are re-fetched once, then each player's invoices. */
+async function tfSendReminders() {
+  if (_tfRemBusy.has('*')) return;
+  _tfRemBusy.add('*');
+  try {
+    try { await tfFreshPayment(''); await tfLoadReminderState(_playerPayments, true); }
+    catch (e) { return tfNotice('Reminders not sent', esc(e.message), 'err', 'err'); }
+    const targets = _playerPayments.filter(p => (p.status === 'Paid' || p.status === 'Partial') && tfIsOverdueP(p) && !tfRemBlock(p) && !tfReminderInv(p._id));
+    if (!targets.length) { renderARTable(); return tfNotice('Nothing to send', 'Every overdue family already has an open reminder.', 'ok', 'ok'); }
+    const names = targets.map(p => esc(p.player_name || 'Player'));
+    let done = false;
+    await tfDialog({
+      title: `Send ${targets.length} payment reminder${targets.length > 1 ? 's' : ''}?`, okLabel: 'Send reminders',
+      html: `Each family gets a new invoice for their current remaining balance, due <b>${esc(tfFmtDate(new Date(Date.now() + 7 * 864e5)))}</b>. Their other unpaid invoices are voided.<br><br>`
+        + names.slice(0, 8).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '') + '.',
+      busyTitle: 'Sending reminders…', busyHtml: `Sending ${targets.length} reminder${targets.length > 1 ? 's' : ''}…`, errorTitle: 'Reminders not sent',
+      action: async () => {
+        const ok = [], skip = [], fail = [];
+        for (const t of targets) {
+          const nm = esc(t.player_name || 'Player');
+          try {
+            const plan = await tfReminderPlan(t._id, false);
+            if (plan.block) { skip.push(`${nm} — ${esc(plan.block)}`); continue; }
+            const r = await tfReminderSend(plan);
+            ok.push(nm + (r.notVoided.length ? ' <span style="color:#c8102e">(old invoice not voided)</span>' : ''));
+          } catch (e) { fail.push(`${nm} — ${esc(e.message)}`); }
+        }
+        done = true;
+        return { title: fail.length || skip.length ? `${ok.length} of ${targets.length} reminders sent` : 'Reminders sent',
+          html: (ok.length ? `<b>Sent:</b> ${ok.join(', ')}` : '') + (skip.length ? `<br><br><b>Skipped:</b><br>${skip.join('<br>')}` : '')
+            + (fail.length ? `<br><br><b style="color:#c8102e">Not sent:</b><br>${fail.join('<br>')}` : '') };
+      },
+    });
+    if (done) { await tfFreshPayment('').catch(() => {}); await tfAfterReminder(''); }
+  } finally { _tfRemBusy.delete('*'); }
+}
+/* Player page: button + "Reminder sent" note (repainted once invoices load) */
+function tfReminderBtnHtml(p) {
+  const block = tfRemBlock(p);
+  if (block === 'Nothing left to pay') return '';
+  if (block) return `<button type="button" class="cp-btn lg cp-soon" data-soon="${esc(block)}" disabled>Send reminder</button>`;
+  if (!(p._id in _tfInvoices)) return '<button type="button" class="cp-btn lg" disabled>Send reminder</button>';
+  return tfReminderInv(p._id)
+    ? `<button type="button" class="cp-btn lg" onclick="tfResendReminder('${p._id}')">Resend reminder</button>`
+    : `<button type="button" class="cp-btn lg" onclick="tfSendReminder('${p._id}')">Send reminder</button>`;
+}
+function tfReminderNoteHtml(p) {
+  const rem = tfReminderInv(p._id);
+  if (!rem) return '';
+  return `<span class="tf-rem-sent">${TF_CHECK}Reminder sent ${esc(tfRemShort(tfRemSentAt(rem)))} · ${esc(tfInvLabel(rem) || 'invoice')} due ${esc(tfFmtDate(rem.dueDate))}</span>`;
+}
+const TF_CHECK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+function tfPaintReminder(pid) {
+  const p = _playerPayments.find(x => x._id === pid); if (!p) return;
+  const slot = document.getElementById('tfp-rem-slot'); if (slot) slot.innerHTML = tfReminderBtnHtml(p);
+  const note = document.getElementById('tfp-rem-note'); if (note) note.innerHTML = tfReminderNoteHtml(p);
 }
 async function tfOpenNewInvoice(paymentId, editId) {
   const p = _playerPayments.find(x => x._id === paymentId);
@@ -6370,6 +6645,7 @@ const CP_ICONS = {
   plus:        'M12 5v14M5 12h14',
   menu:        'M3 6h18M3 12h18M3 18h18',
   check:       'M5 12l5 5L20 7',
+  mail:        'M4 6h16v12H4zM4 7l8 6 8-6',
 };
 function cpIcon(name, size, stroke, width) {
   return `<svg width="${size||18}" height="${size||18}" viewBox="0 0 24 24" fill="none" stroke="${stroke||'currentColor'}" stroke-width="${width||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CP_ICONS[name]||''}"/></svg>`;
@@ -6690,7 +6966,127 @@ async function portalRefreshBadges(skipFetch) {
   };
   set('roster', roster); set('tryouts', regs); set('financials', overdue, true);
   if (CP_ALIASES[_activePanel] === 'tryouts' || _activePanel === 'tryouts') portalUpdateBand();
+  portalNotifRefresh();
+  if (!CP.remStateLoaded && CP.payments) { CP.remStateLoaded = true; tfLoadReminderState(CP.payments).then(() => portalNotifRefresh()); }
 }
+
+/* ── NOTIFICATIONS ──
+   Built in the browser from data the dashboard already loads: tryout registrations, new roster players, deposits,
+   payments, families past the deadline, reminders sent, and events in the next 7 days.
+   Read state is kept per coach in this browser (localStorage). */
+function portalNotifKey() { return 'cp_notif_read_' + (localStorage.getItem('coach_id') || (CP.coach && CP.coach._id) || ''); }
+function portalNotifRead() { try { const v = JSON.parse(localStorage.getItem(portalNotifKey())); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+function portalNotifSave(ids) { try { localStorage.setItem(portalNotifKey(), JSON.stringify(ids.slice(-500))); } catch (e) { /* private mode */ } }
+function portalNotifItems() {
+  const items = [], today = cpToday(), now = Date.now();
+  const recentFrom = new Date(today.getTime() - 30 * 864e5);
+  const pay = cpRegistered(CP.payments);
+  pay.forEach(p => {
+    const nm = esc(p.player_name || 'A player'), pid = p._id;
+    const open = `portalNotifGo('pay','${pid}')`;
+    const d1 = cpDate(p.registered_date);
+    if (d1) items.push({ id: `join:${pid}`, at: d1, grp: 'recent', icon: 'roster', chip: '#e8edfb', ink: '#1d3fc6', html: `<b>${nm}</b> joined the roster`, go: open });
+    const d2 = p.deposit_paid && cpDate(p.deposit_paid_date);
+    if (d2) items.push({ id: `dep:${pid}`, at: d2, grp: 'recent', icon: 'financials', chip: '#e6f6ec', ink: '#15803d', html: `<b>${nm}</b> paid the deposit · <b class="g">${cpMoney2(p.deposit_amount)}</b>`, go: open });
+    (p.payment_history || []).filter(h => h.status !== 'Refunded').forEach((h, i) => {
+      const d = cpDate(h.paid_at);
+      if (d) items.push({ id: `pay:${pid}:${h.invoice_number || i}:${h.paid_at}`, at: d, grp: 'recent', icon: 'financials', chip: '#e6f6ec', ink: '#15803d',
+        html: `<b>${nm}</b> paid <b class="g">${cpMoney2(h.amount)}</b>${h.invoice_number ? ' · ' + esc(h.invoice_number) : ''}`, go: open });
+    });
+    if (cpIsOverdue(p)) {
+      const rem = typeof tfReminderInv === 'function' ? tfReminderInv(pid) : null;
+      items.push({ id: `od:${pid}:${p.payment_deadline}`, at: cpDate(p.payment_deadline), grp: 'attn', icon: 'alert', chip: '#fde4e8', ink: '#c8102e',
+        html: `<b>${nm}</b> is past the payment deadline · <b class="r">${cpMoney2(p.balance)}</b> due`,
+        sub: rem ? `Reminder sent ${tfRemShort(tfRemSentAt(rem))}` : 'No reminder sent yet', go: open });
+      if (rem) { const d = tfRemSentAt(rem); if (d) items.push({ id: `rem:${rem._id}:${d.toISOString().slice(0,10)}`, at: d, grp: 'recent', icon: 'mail', chip: '#eef1f5', ink: '#3b4658',
+        html: `Reminder sent to <b>${nm}</b>’s family · ${cpMoney2(rem.amount)}`, go: open }); }
+    }
+  });
+  (CP.regs || []).forEach(r => {
+    const d = r.created_at ? new Date(r.created_at) : null;
+    if (d && !isNaN(d)) items.push({ id: `reg:${r._id}`, at: d, grp: 'recent', icon: 'tryouts', chip: '#fdf1d8', ink: '#a16207',
+      html: `<b>${esc(r.player_name || 'Someone')}</b> registered for tryouts${r.status && r.status !== 'confirmed' ? ' · ' + esc(r.status) : ''}`, go: `portalNotifGo('nav','tryreg')` });
+  });
+  const weekEnd = new Date(today.getTime() + 7 * 864e5);
+  (typeof dashSchedData !== 'undefined' ? dashSchedData : []).forEach(g => {
+    const st = cpDate(g.startDate || g.date);
+    if (st && st >= today && st <= weekEnd) items.push({ id: `ev:${g._id}:${g.startDate || g.date}`, at: st, grp: 'week', icon: 'schedule', chip: '#e8edfb', ink: '#1d3fc6',
+      html: `<b>${esc(g.event || 'Event')}</b>${g.city ? ' · ' + esc([g.city, g.state].filter(Boolean).join(', ')) : ''}`, when: portalNotifDay(st, true), go: `portalNotifGo('ev','${g._id}')` });
+  });
+  return items.filter(it => it.grp !== 'recent' || (it.at >= recentFrom && it.at.getTime() <= now + 864e5));
+}
+function portalNotifDay(d, future) {
+  const t = cpToday(), dd = new Date(d); dd.setHours(0,0,0,0);
+  const diff = Math.round((dd - t) / 864e5);
+  if (diff === 0) return 'Today';
+  if (future && diff === 1) return 'Tomorrow';
+  if (!future && diff === -1) return 'Yesterday';
+  if (!future && diff > -7) return `${-diff} days ago`;
+  return d.toLocaleDateString('en-US', future ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+}
+function portalNotifRefresh() {
+  if (!document.getElementById('cp-bell') || !CP.payments) return;
+  const items = portalNotifItems();
+  let read = portalNotifRead();
+  if (!read) {          // first time on this browser: only the last 3 days count as new
+    const cut = cpToday().getTime() - 3 * 864e5;
+    read = items.filter(it => it.at && it.at.getTime() < cut).map(it => it.id);
+    portalNotifSave(read);
+  }
+  const rs = new Set(read);
+  items.forEach(it => { it.unread = !rs.has(it.id); });
+  CP.notif = items;
+  const n = items.filter(it => it.unread).length;
+  const dot = document.getElementById('cp-notif-dot');
+  if (dot) { dot.hidden = !n; dot.textContent = n > 9 ? '9+' : String(n); }
+  document.getElementById('cp-bell').setAttribute('aria-label', n ? `Notifications, ${n} unread` : 'Notifications');
+  const box = document.getElementById('cp-notif');
+  if (box && !box.hidden) portalNotifPaint();
+}
+function portalNotifPaint() {
+  const box = document.getElementById('cp-notif'); if (!box) return;
+  const items = CP.notif || [];
+  const unread = items.filter(it => it.unread).length;
+  const groups = [['week', 'This week'], ['attn', 'Needs attention'], ['recent', 'Recent activity']];
+  const row = it => `
+    <button type="button" class="cp-nt${it.unread ? ' unread' : ''}" onclick="portalNotifClick('${esc(it.id)}')">
+      <span class="cp-nt-ic" style="background:${it.chip};color:${it.ink}">${cpIcon(it.icon, 15, null, 2)}</span>
+      <span class="cp-nt-main"><span class="cp-nt-t">${it.html}</span>
+        <span class="cp-nt-s">${esc(it.when || portalNotifDay(it.at, false))}${it.sub ? ' · ' + esc(it.sub) : ''}</span></span>
+      ${it.unread ? '<span class="cp-nt-dot" aria-label="Unread"></span>' : ''}
+    </button>`;
+  const body = groups.map(([g, label]) => {
+    let list = items.filter(it => it.grp === g);
+    list.sort((a, b) => g === 'week' ? a.at - b.at : b.at - a.at);
+    if (g === 'recent') list = list.slice(0, 25);
+    return list.length ? `<div class="cp-nt-g">${label}</div>${list.map(row).join('')}` : '';
+  }).join('');
+  box.innerHTML = `
+    <div class="cp-nt-head"><span>Notifications${unread ? ` <span class="cp-count">${unread}</span>` : ''}</span>
+      ${unread ? '<button type="button" class="cp-nt-all" onclick="portalNotifAllRead()">Mark all read</button>' : ''}</div>
+    <div class="cp-nt-body">${body || '<div class="cp-empty" style="padding:28px 16px">No notifications yet.</div>'}</div>`;
+}
+function portalNotifToggle(force) {
+  const box = document.getElementById('cp-notif'), bell = document.getElementById('cp-bell');
+  if (!box) return;
+  const open = typeof force === 'boolean' ? force : box.hidden;
+  if (open) { portalCloseMenus(); if (typeof portalSearchClose === 'function') portalSearchClose(); portalNotifRefresh(); portalNotifPaint(); }
+  box.hidden = !open; bell.setAttribute('aria-expanded', String(open));
+}
+function portalNotifMark(ids) { const read = new Set(portalNotifRead() || []); ids.forEach(i => read.add(i)); portalNotifSave([...read]); }
+function portalNotifAllRead() { portalNotifMark((CP.notif || []).map(it => it.id)); portalNotifRefresh(); portalNotifPaint(); }
+function portalNotifClick(id) {
+  const it = (CP.notif || []).find(x => x.id === id); if (!it) return;
+  portalNotifMark([id]); portalNotifToggle(false); portalNotifRefresh();
+  try { (new Function(it.go))(); } catch (e) { console.warn(e); }
+}
+function portalNotifGo(kind, v) {
+  if (kind === 'pay') return portalOpenPlayer(v);
+  if (kind === 'ev') return portalSearchEvent(v);
+  if (kind === 'nav') return portalNav(v);
+}
+document.addEventListener('mousedown', e => { const b = document.getElementById('cp-notif'); if (b && !b.hidden && !e.target.closest('#cp-notif-wrap')) portalNotifToggle(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = document.getElementById('cp-notif'); if (b && !b.hidden) { portalNotifToggle(false); document.getElementById('cp-bell').focus(); } } });
 
 /* ── team switcher ─────────────────────────────────────────────── */
 async function portalToggleTeamMenu() {
@@ -6786,7 +7182,7 @@ async function portalLoadHome() {
 
   const tasks = [];
   if (overdue.length) tasks.push({ t: `${overdue.length} famil${overdue.length === 1 ? 'y is' : 'ies are'} past the payment deadline`,
-    s: `${cpMoney2(overdueAmt)} outstanding`, cta: 'View', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
+    s: `${cpMoney2(overdueAmt)} outstanding` + (() => { const n = overdue.filter(p => tfReminderInv(p._id)).length; return n ? ` · ${n} reminded` : ''; })(), cta: 'View', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
   if (!budgets.length) tasks.push({ t: 'No season budget yet', s: 'Build it in the Budget Calculator to set your player fee', cta: 'Build', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
   else if (draft) tasks.push({ t: 'Budget draft isn’t published', s: `${cpMoney2(draft.total)} total · ${cpMoney2(draft.per_player)} per player`, cta: 'Review', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
   if (fin && !finSetup) tasks.push({ t: 'Team financial setup isn’t saved', s: 'Families get a payment plan once it’s set up', cta: 'Set up', icon: 'financials', chip: '#e6f6ec', ink: '#15803d', go: 'financials' });
@@ -7015,6 +7411,7 @@ function portalRenderDrawer() {
       const dl = cpDate(pay.payment_deadline);
       balance = `<div class="cp-dr-box">
         <div class="cp-dr-box-h"><span>Balance due</span>${paidUp ? '<span class="cp-badge paid">Paid</span>' : overdue ? '<span class="cp-badge partial">Overdue</span>' : ''}</div>
+        ${overdue && !paidUp && tfReminderInv(pay._id) ? `<div class="tf-rem-sent" style="margin:-2px 0 8px">${TF_CHECK}Reminder sent ${esc(tfRemShort(tfRemSentAt(tfReminderInv(pay._id))))}</div>` : ''}
         <div class="cp-dr-bal" style="color:${b > 0 ? '#c8102e' : '#15803d'}">${cpMoney2(b)}</div>
         <div class="cp-kpi-bar"><i style="width:${fee ? Math.min(100, paid / fee * 100) : 0}%;background:#16a34a"></i></div>
         <div class="cp-dr-box-f"><span>${cpMoney2(paid)} paid</span><span>of ${cpMoney2(fee)}${dl ? ' · due ' + dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span></div>
