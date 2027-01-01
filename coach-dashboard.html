@@ -1647,6 +1647,23 @@ body .cp-ts-list .msg:empty { display: none; }
 .cp-tr-act button:hover { border-color: #0b1628; }
 @media (max-width: 560px) { .cp-tr { flex-wrap: wrap; } .cp-tr-act { width: 100%; } }
 
+/* Global search results */
+.cp-search { position: relative; }
+.cp-search:focus-within { border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); background: #fff; }
+.cp-search input::-webkit-search-cancel-button { display: none; }
+.cp-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: #fff; border: 1px solid #e2e6ee; border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(11,22,40,.16); padding: 6px; max-height: 440px; overflow-y: auto; z-index: 90; }
+.cp-res { width: 100%; display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 10px; border: 0;
+  background: none; border-radius: 8px; text-align: left; font: inherit; color: #0b1628; cursor: pointer; }
+.cp-res.on { background: #f3f6ff; }
+.cp-res-tag { justify-self: start; font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: #1d3fc6; background: #e8edfb; padding: 3px 8px; border-radius: 4px; }
+.cp-res-l { font-size: 14px; font-weight: 500; }
+.cp-res-m { font-size: 12.5px; color: #8b95a6; white-space: nowrap; }
+.cp-res-empty { padding: 14px 12px; font-size: 13.5px; color: #5b6678; }
+@keyframes cpHit { 0%, 30% { background: #fff4c2; } 100% { background: transparent; } }
+.cp-se.cp-hit { animation: cpHit 2.2s ease-out; }
+
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -1666,8 +1683,8 @@ body .cp-ts-list .msg:empty { display: none; }
       <div class="cp-wrap">
         <button type="button" class="cp-iconbtn cp-menu-btn" id="cp-menu-btn" aria-label="Menu"></button>
         <div class="cp-crumbs" id="cp-crumbs"><span>Coach Portal</span><i>/</i><b>Home</b></div>
-        <!-- ROADMAP: global search — UI kept, not wired up yet -->
-        <div class="cp-search cp-soon" data-soon="Search is coming soon" id="cp-search"></div>
+        <!-- Global search: players, events, pages (portalSearchInit) -->
+        <div class="cp-search" id="cp-search"></div>
         <!-- ROADMAP: notifications — UI kept, not wired up yet -->
         <button type="button" class="cp-iconbtn cp-soon" data-soon="Notifications are coming soon" disabled aria-label="Notifications (coming soon)" id="cp-bell"></button>
         <div style="position:relative;flex:none" id="cp-new-wrap">
@@ -3227,7 +3244,7 @@ function renderDashSchedule(games) {
     const where = [g.city, g.state].filter(Boolean).join(', ') || 'Location TBA';
     const tag = past ? '<span class="cp-st done">Completed</span>' : next ? '<span class="cp-st next">Next up</span>' : '';
     html += `
-      <div class="cp-se ${state}" id="grow-${esc(g._id)}">
+      <div class="cp-se ${state}${(typeof CP !== 'undefined' && CP.hitEvent === String(g._id)) ? ' cp-hit' : ''}" id="grow-${esc(g._id)}">
         <div class="cp-se-tile"><span>${st ? MON(st) : 'TBA'}</span><b>${esc(days)}</b></div>
         <div class="cp-se-main"><div class="cp-se-name">${esc(g.event || 'Event')} ${tag}</div><div class="cp-se-where">${esc(where)}</div></div>
         <div class="cp-se-act">
@@ -6477,7 +6494,7 @@ function portalInit(coach) {
   // Top bar
   document.getElementById('cp-menu-btn').innerHTML = cpIcon('menu', 17);
   document.getElementById('cp-menu-btn').addEventListener('click', () => root.classList.toggle('nav-open'));
-  document.getElementById('cp-search').innerHTML = `${cpIcon('search', 15, '#8b95a6', 2)}<input placeholder="Search players, events, pages…" disabled aria-label="Search (coming soon)"><span class="cp-kbd">⌘K</span>`;
+  portalSearchInit();
   document.getElementById('cp-bell').innerHTML = cpIcon('bell', 17);
   const newItems = [
     { label: 'Add game / event', icon: 'schedule',   go: "portalNav('schedule')" },
@@ -7055,8 +7072,8 @@ function portalRenderDrawer() {
         <div class="cp-dr-acts">
           ${emails.length ? `<a href="mailto:${esc(emails.join(','))}">Email</a>` : '<span class="off">Email</span>'}
           ${tel ? `<a href="${tel}">Call</a>` : '<span class="off">Call</span>'}
-          <!-- ROADMAP: recording offline payments needs a backend endpoint -->
-          <button type="button" class="red cp-soon" data-soon="Recording offline payments is coming soon" disabled>Record payment</button>
+          ${pay ? `<button type="button" class="red" onclick="portalCloseDrawer();portalOpenPlayer('${esc(pay._id)}')">View full info</button>`
+                : '<button type="button" class="red cp-soon" data-soon="No financial record for this player yet" disabled>View full info</button>'}
         </div>
       </div>
       <div class="cp-dr-tabs" role="tablist">
@@ -7169,6 +7186,110 @@ async function portalRenderPreview(kind) {
     </div>`;
 }
 
+
+/* ── GLOBAL SEARCH (top bar) ──────────────────────────────────
+   Players (roster), events (schedule) and pages. ⌘K / Ctrl+K to focus,
+   ↑ ↓ to move, Enter to open, Esc to close. */
+const CP_SEARCH_EXTRA = [
+  { id: 'pipeline', label: 'Tryout pipeline', group: 'Tryouts' },
+  { id: 'tryouts',  label: 'Tryout sessions', group: 'Tryouts' },
+  { id: 'tryreg',   label: 'Tryout registrations', group: 'Tryouts' },
+];
+function portalSearchInit() {
+  const box = document.getElementById('cp-search');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  box.innerHTML = `${cpIcon('search', 15, '#8b95a6', 2)}
+    <input id="cp-q" type="search" placeholder="Search players, events, pages…" autocomplete="off" spellcheck="false"
+      role="combobox" aria-label="Search players, events and pages" aria-expanded="false" aria-controls="cp-results" aria-autocomplete="list">
+    <span class="cp-kbd">${mac ? '⌘K' : 'Ctrl K'}</span>
+    <div class="cp-results" id="cp-results" role="listbox" hidden></div>`;
+  const q = document.getElementById('cp-q');
+  q.addEventListener('input', () => { CP.searchSel = 0; portalSearchRun(); });
+  q.addEventListener('focus', () => { if (q.value.trim()) portalSearchRun(); });
+  q.addEventListener('keydown', e => {
+    const n = (CP.searchItems || []).length;
+    if (e.key === 'ArrowDown' && n) { e.preventDefault(); CP.searchSel = (CP.searchSel + 1) % n; portalSearchPaint(); }
+    else if (e.key === 'ArrowUp' && n) { e.preventDefault(); CP.searchSel = (CP.searchSel - 1 + n) % n; portalSearchPaint(); }
+    else if (e.key === 'Enter' && n) { e.preventDefault(); portalSearchGo(CP.searchSel || 0); }
+    else if (e.key === 'Escape') { portalSearchClose(); q.blur(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); q.focus(); q.select(); }
+  });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('#cp-search')) portalSearchClose(); });
+}
+function portalSearchClose() {
+  const r = document.getElementById('cp-results'), q = document.getElementById('cp-q');
+  if (r) r.hidden = true;
+  if (q) q.setAttribute('aria-expanded', 'false');
+}
+function portalSearchRun() {
+  const q = document.getElementById('cp-q'), r = document.getElementById('cp-results');
+  if (!q || !r) return;
+  const term = cpNorm(q.value);
+  if (!term) { CP.searchItems = []; portalSearchClose(); return; }
+  const has = (...vals) => vals.some(v => cpNorm(v).includes(term));
+  const items = [];
+  (typeof dashRosterData !== 'undefined' ? dashRosterData : []).filter(p => has(p.name, p.email, p.jersey && '#' + p.jersey, p.position, p.city))
+    .slice(0, 5).forEach(p => items.push({ type: 'Player', label: p.name, meta: [p.jersey ? '#' + p.jersey : '', p.position].filter(Boolean).join(' · '), go: () => portalSearchPlayer(p._id) }));
+  (typeof dashSchedData !== 'undefined' ? dashSchedData : []).filter(g => has(g.event, g.city, g.state))
+    .slice(0, 5).forEach(g => {
+      const st = cpDate(g.startDate || g.date), en = cpDate(g.endDate || g.startDate || g.date) || st;
+      const meta = !st ? '' : st.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + st.getDate() + (en && en.getTime() !== st.getTime() ? '–' + en.getDate() : '');
+      items.push({ type: 'Event', label: g.event || 'Event', meta, go: () => portalSearchEvent(g._id) });
+    });
+  const pages = CP_PAGES.flatMap(g => g.items.map(it => ({ id: it.id, label: it.title || it.label, group: g.group || 'Coach Portal' }))).concat(CP_SEARCH_EXTRA);
+  pages.filter(pg => has(pg.label, pg.group)).slice(0, 5).forEach(pg => items.push({ type: 'Page', label: pg.label, meta: pg.group, go: () => portalNav(pg.id) }));
+  CP.searchItems = items;
+  if (CP.searchSel >= items.length) CP.searchSel = 0;
+  portalSearchPaint();
+}
+function portalSearchPaint() {
+  const r = document.getElementById('cp-results'), q = document.getElementById('cp-q');
+  if (!r) return;
+  const items = CP.searchItems || [];
+  r.innerHTML = items.length ? items.map((it, i) => `
+    <button type="button" role="option" id="cp-res-${i}" aria-selected="${i === CP.searchSel}" class="cp-res${i === CP.searchSel ? ' on' : ''}"
+      onmousedown="event.preventDefault()" onclick="portalSearchGo(${i})" onmouseenter="portalSearchHover(${i})">
+      <span class="cp-res-tag">${it.type}</span><span class="cp-res-l">${esc(it.label)}</span><span class="cp-res-m">${esc(it.meta || '')}</span>
+    </button>`).join('') : '<div class="cp-res-empty">No players, events or pages match.</div>';
+  r.hidden = false;
+  if (q) { q.setAttribute('aria-expanded', 'true'); q.setAttribute('aria-activedescendant', items.length ? 'cp-res-' + CP.searchSel : ''); }
+  const on = r.querySelector('.cp-res.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+/** Hover only moves the highlight (no re-render, so clicks land on a stable element). */
+function portalSearchHover(i) {
+  CP.searchSel = i;
+  document.querySelectorAll('#cp-results .cp-res').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
+  const q = document.getElementById('cp-q'); if (q) q.setAttribute('aria-activedescendant', 'cp-res-' + i);
+}
+function portalSearchGo(i) {
+  const it = (CP.searchItems || [])[i];
+  if (!it) return;
+  const q = document.getElementById('cp-q');
+  if (q) { q.value = ''; q.blur(); }
+  CP.searchItems = [];
+  portalSearchClose();
+  it.go();
+}
+/** Player result → Roster with that player's panel open. */
+function portalSearchPlayer(id) {
+  if (_activePanel !== 'roster') switchPanel('roster');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  portalOpenDrawer(id);
+}
+/** Event result → Schedule, scrolled to and highlighting that event. */
+function portalSearchEvent(id) {
+  // The highlight is applied by renderDashSchedule, so it survives the reload switchPanel triggers.
+  CP.hitEvent = String(id);
+  clearTimeout(CP.hitTimer);
+  CP.hitTimer = setTimeout(() => { CP.hitEvent = null; }, 2500);
+  if (_activePanel !== 'schedule') switchPanel('schedule');
+  else if (typeof renderDashSchedule === 'function') renderDashSchedule(dashSchedData);
+  setTimeout(() => { const row = document.getElementById('grow-' + id); if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
+}
 
 /** Assistant Coaches: status pill per card (updates as the name is typed). */
 function portalAsstPill(n) {
