@@ -1600,6 +1600,53 @@ body .cp-asst-foot .msg { margin: 0; }
 .cp-dr-note-in { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border: 1px solid #d8dee8; border-radius: 8px; font: inherit; font-size: 13.5px; resize: vertical; }
 .cp-dr-note-in:focus { outline: 0; border-color: #1d3fc6; }
 
+/* Tryouts (design: People → Tryouts) — Pipeline board + Sessions */
+.cp-pl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .cp-pl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .cp-pl { grid-template-columns: 1fr; } }
+.cp-pl-lane { background: #eef1f5; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.cp-pl-h { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.cp-pl-h span { display: flex; align-items: center; gap: 8px; font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: #0b1628; }
+.cp-pl-h i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.cp-pl-h b { background: #fff; border-radius: 10px; min-width: 24px; height: 22px; display: grid; place-items: center; font-size: 12px; color: #3b4658; padding: 0 6px; }
+.cp-pl-card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 2px rgba(11,22,40,.06); display: flex; flex-direction: column; gap: 10px; }
+.cp-pl-top { display: flex; align-items: center; gap: 12px; }
+.cp-pl-name { font-weight: 600; font-size: 14.5px; color: #0b1628; }
+.cp-pl-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cp-pl-move { height: 30px; padding: 0 10px; background: #fff; border: 1px solid #cfd6e1; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 600; color: #0b1628; cursor: pointer; white-space: nowrap; }
+.cp-pl-move:hover, .cp-pl-move:focus-visible { border-color: #1d3fc6; box-shadow: 0 0 0 2px rgba(29,63,198,.15); outline: 0; }
+.cp-pl-done { font-family: 'Oswald', sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #15803d; background: #e6f6ec; padding: 3px 8px; border-radius: 4px; }
+.cp-pl-empty { border: 1.5px dashed #cfd6e1; border-radius: 10px; padding: 18px 10px; text-align: center; font-size: 13px; color: #8b95a6; }
+
+body .cp-ts-body { padding: 20px; }
+body .cp-ts-body .msg:empty { display: none; }
+body .cp-ts-body .msg { margin-bottom: 14px; }
+.cp-ts-form { display: grid; grid-template-columns: 1.15fr 1.25fr .9fr 1.25fr 1.2fr auto; gap: 14px; align-items: end; }
+@media (max-width: 1200px) { .cp-ts-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cp-ts-form { grid-template-columns: 1fr; } }
+.cp-ts-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cp-ts-times .cal-icon { display: none; }
+body .cp-ts-times .field-input { padding: 0 10px !important; text-align: center; }
+body .cp-ts-form .date-input-wrap .field-input { padding-right: 34px; }
+.cp-ts-cs { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; }
+body .cp-ts-form .field-input, body .cp-ts-form .field-select { height: 42px; width: 100%; box-sizing: border-box; }
+body .cp-ts-form .save-btn.cp-ts-add { margin: 0; height: 42px; padding: 0 22px; white-space: nowrap; justify-content: center; }
+body .cp-ts-list { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+body .cp-ts-list .msg:empty { display: none; }
+.cp-tr-sec { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5b6678; margin-top: 8px; }
+.cp-tr-empty { border: 1.5px dashed #cfd6e1; border-radius: 10px; padding: 22px 16px; text-align: center; font-size: 14px; color: #5b6678; }
+.cp-tr { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #f6f8fb; border: 1px solid #e2e6ee; border-radius: 10px; }
+.cp-tr.up .cp-se-tile span { background: #1d3fc6; }
+.cp-tr.past .cp-se-tile span, .cp-tr.archived .cp-se-tile span { background: #8b95a6; }
+.cp-tr.archived { opacity: .65; }
+.cp-fee { font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: #fdf1d8; color: #92400e; }
+.cp-fee.free { background: #e6f6ec; color: #15803d; }
+.cp-tr-act { display: flex; gap: 8px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.cp-tr-act button { height: 32px; padding: 0 12px; background: #fff; border: 1px solid #cfd6e1; border-radius: 7px; font-family: 'Oswald', sans-serif; font-weight: 600;
+  font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #0b1628; cursor: pointer; }
+.cp-tr-act button:hover { border-color: #0b1628; }
+@media (max-width: 560px) { .cp-tr { flex-wrap: wrap; } .cp-tr-act { width: 100%; } }
+
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -2034,53 +2081,50 @@ function renderDashboard(coach){
     <div class="dash-panel" id="panel-tryouts">
       <div class="card">
         <div class="card-header">Create New Tryout</div>
-        <div class="card-body">
+        <div class="card-body cp-ts-body">
           <div class="msg" id="msg-tryout-add"></div>
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Date</label><div class="date-input-wrap"><input class="field-input" type="text" id="t-date" placeholder="e.g. June 10, 2026"><span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div></div>
-            <div class="field-group">
-              <label class="field-label">Time</label>
+          <div class="cp-ts-form">
+            <div class="cp-fe-field">
+              <label class="cp-fe-label" for="t-date">Date</label>
+              <div class="date-input-wrap"><input class="field-input" type="text" id="t-date" placeholder="Pick a date"><span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+            </div>
+            <div class="cp-fe-field">
+              <span class="cp-fe-label">Start – End</span>
               <input type="hidden" id="t-time">
-              <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;">
-                <div class="date-input-wrap">
-                  <input class="field-input" type="text" id="t-time-start" placeholder="Start Time">
-                  <span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-                </div>
-                <span style="color:var(--sub);font-size:.82rem;white-space:nowrap;font-weight:600;">to</span>
-                <div class="date-input-wrap">
-                  <input class="field-input" type="text" id="t-time-end" placeholder="End Time">
-                  <span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-                </div>
+              <div class="cp-ts-times">
+                <div class="date-input-wrap"><input class="field-input" type="text" id="t-time-start" placeholder="Start" aria-label="Start time"><span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
+                <div class="date-input-wrap"><input class="field-input" type="text" id="t-time-end" placeholder="End" aria-label="End time"><span class="cal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
               </div>
             </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">Location / Field Name</label><input class="field-input" type="text" id="t-location" placeholder="e.g. Westside Sports Complex"></div>
-            <div class="field-group">
-              <label class="field-label">Tryout Fee</label>
+            <div class="cp-fe-field">
+              <span class="cp-fe-label">Tryout Fee</span>
               <div id="t-fee-container">
-                <select class="field-select" id="t-fee-type" onchange="toggleAddFeeAmount()">
+                <select class="field-select" id="t-fee-type" onchange="toggleAddFeeAmount()" aria-label="Tryout fee">
                   <option value="free">Free</option>
                   <option value="fee">Fee</option>
                 </select>
               </div>
             </div>
+            <div class="cp-fe-field">
+              <label class="cp-fe-label" for="t-location">Location / Field</label>
+              <input class="field-input" type="text" id="t-location" placeholder="e.g. Westside Sports Complex">
+            </div>
+            <div class="cp-fe-field">
+              <span class="cp-fe-label">City, State</span>
+              <div class="cp-ts-cs">
+                <input class="field-input" type="text" id="t-city" placeholder="e.g. Nashville" aria-label="City">
+                <input class="field-input" type="text" id="t-state" placeholder="TN" maxlength="2" aria-label="State">
+              </div>
+            </div>
+            <button class="save-btn cp-ts-add" id="add-tryout-btn" onclick="addTryout()"><span id="add-tryout-txt">Add Tryout</span></button>
           </div>
-          <div class="form-grid-2">
-            <div class="field-group"><label class="field-label">City</label><input class="field-input" type="text" id="t-city" placeholder="e.g. Nashville"></div>
-            <div class="field-group"><label class="field-label">State</label><input class="field-input" type="text" id="t-state" placeholder="e.g. TN" maxlength="2"></div>
-          </div>
-          <button class="save-btn" id="add-tryout-btn" onclick="addTryout()">
-            <span id="add-tryout-txt">Add Tryout</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
         </div>
       </div>
       <div class="card">
-        <div class="card-header">Scheduled Tryouts</div>
-        <div class="card-body">
+        <div class="card-header">Sessions</div>
+        <div class="card-body cp-ts-list">
           <div class="msg" id="msg-tryout-list"></div>
-          <div id="tryouts-list-wrap"><div class="loading-state" style="padding:1.5rem"><div class="spinner"></div></div></div>
+          <div id="tryouts-list-wrap"><div class="cp-empty">Loading sessions…</div></div>
         </div>
       </div>
     </div>
@@ -2604,54 +2648,59 @@ function tryoutSectionHeader(label,count,color){
 }
 
 function renderTryoutsList(tryouts){
+  // New design: date tile rows. Edit / Archive / Restore unchanged; Duplicate pre-fills the create form.
   tryouts=[...tryouts].sort((a,b)=>{const da=new Date(a.date),db=new Date(b.date);if(!isNaN(da)&&!isNaN(db))return da-db;return String(a.date).localeCompare(String(b.date));});
   _dashTryoutsData = tryouts;
   const wrap=document.getElementById('tryouts-list-wrap'); if(!wrap) return;
-  if(!tryouts.length){ wrap.innerHTML='<div class="no-tryouts-dash">No tryouts scheduled yet. Create one above!</div>'; return; }
-
   const active   = tryouts.filter(t=>!t.archived);
   const archived = tryouts.filter(t=> t.archived);
   const upcoming = active.filter(t=>!isPastTryoutDate(t.date));
-  const past     = active.filter(t=> isPastTryoutDate(t.date)).reverse(); // most recent past first
+  const past     = active.filter(t=> isPastTryoutDate(t.date)).reverse();
+  const row = (t, kind) => {
+    const d = new Date(t.date), ok = !isNaN(d);
+    const free = !t.fee || /free/i.test(t.fee);
+    const where = [t.location, [t.city, t.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Location TBA';
+    const id = esc(t._id);
+    return `<div class="cp-tr ${kind}" id="tryout-${id}">
+      <div class="cp-se-tile"><span>${ok ? d.toLocaleDateString('en-US',{month:'short'}).toUpperCase() : 'TBA'}</span><b>${ok ? d.getDate() : '—'}</b></div>
+      <div class="cp-se-main"><div class="cp-se-name">${esc(t.date)} <span class="cp-fee ${free ? 'free' : ''}">${esc(free ? 'Free' : t.fee)}</span></div>
+        <div class="cp-se-where">${esc([t.time, where].filter(Boolean).join(' · '))}</div></div>
+      <div class="cp-tr-act">
+        <button type="button" onclick="openEditTryout('${id}')">Edit</button>
+        <button type="button" onclick="portalDuplicateTryout('${id}')">Duplicate</button>
+        ${kind === 'archived'
+          ? `<button type="button" onclick="archiveTryout('${id}', false)">Restore</button>`
+          : `<button type="button" onclick="archiveTryout('${id}', true)">Archive</button>`}
+      </div></div>`;
+  };
+  let html = upcoming.length ? `<div class="cp-tr-sec">Upcoming · ${upcoming.length}</div>` + upcoming.map(t=>row(t,'up')).join('')
+    : '<div class="cp-tr-empty">No upcoming tryouts. Add one above and families can register from your team page.</div>';
+  if (past.length) html += `<div class="cp-tr-sec">Past · ${past.length}</div>` + past.map(t=>row(t,'past')).join('');
+  if (archived.length) html += `<div class="cp-tr-sec">Archived · ${archived.length}</div>` + archived.map(t=>row(t,'archived')).join('');
+  wrap.innerHTML = html;
+}
 
-  const itemHtml = (t, isArchived) => `
-    <div class="tryout-item" id="tryout-${esc(t._id)}">
-      <div>
-        <div class="tryout-item-date">${esc(t.date)}<span class="tryout-item-fee">${esc(t.fee)}</span></div>
-        <div class="tryout-item-meta">${esc(t.time)} &nbsp;&middot;&nbsp; ${esc(t.location)}</div>
-      </div>
-      <div style="display:flex;gap:.5rem;flex-shrink:0">
-        <button class="roster-edit-btn" onclick="openEditTryout('${esc(t._id)}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Edit
-        </button>
-        ${isArchived
-          ? `<button class="roster-edit-btn" onclick="archiveTryout('${esc(t._id)}', false)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
-              Restore
-            </button>`
-          : `<button class="roster-edit-btn" onclick="archiveTryout('${esc(t._id)}', true)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-              Archive
-            </button>`}
-      </div>
-    </div>`;
-
-  let html='<div class="tryouts-list">';
-  html+=tryoutSectionHeader('Upcoming Tryouts',upcoming.length,'var(--navy)');
-  html+=upcoming.length ? upcoming.map(t=>itemHtml(t,false)).join('') : '<div class="no-tryouts-dash" style="padding:.9rem">No upcoming tryouts.</div>';
-  if(past.length){
-    html+=tryoutSectionHeader('Past Tryouts',past.length,'var(--sub, #6b7a8d)');
-    html+='<div style="opacity:.7">'+past.map(t=>itemHtml(t,false)).join('')+'</div>';
+/** Duplicate: copy time, fee and location into the create form; the coach picks a new date. */
+function portalDuplicateTryout(id){
+  const t = (_dashTryoutsData||[]).find(x => String(x._id) === String(id)); if (!t) return;
+  const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v || ''; };
+  set('t-location', t.location); set('t-city', t.city); set('t-state', t.state);
+  const parts = String(t.time || '').split(/\s*[–-]\s*/);
+  ['t-time-start','t-time-end'].forEach((i, k) => {
+    const el = document.getElementById(i); if (!el) return;
+    if (parts[k] && el._flatpickr) el._flatpickr.setDate(parts[k], false, 'h:i K'); else el.value = parts[k] || '';
+  });
+  const amt = String(t.fee || '').match(/[\d.]+/);
+  const sel = document.getElementById('t-fee-type');
+  if (amt && !/free/i.test(t.fee)) {
+    if (sel) { sel.value = 'fee'; toggleAddFeeAmount(); }
+    set('t-fee-amount', amt[0]);
   }
-  if(archived.length){
-    html+='<div style="border-top:2px solid var(--mid);margin-top:.6rem;padding-top:.8rem">';
-    html+=tryoutSectionHeader('Archived Tryouts',archived.length,'var(--sub, #6b7a8d)');
-    html+='<div style="opacity:.6">'+archived.map(t=>itemHtml(t,true)).join('')+'</div>';
-    html+='</div>';
-  }
-  html+='</div>';
-  wrap.innerHTML=html;
+  const dt = document.getElementById('t-date');
+  if (dt) { if (dt._flatpickr) dt._flatpickr.clear(); else dt.value = ''; }
+  showMsg('msg-tryout-add', 'Copied. Pick a date for the new session, then Add Tryout.', 'success');
+  document.getElementById('panel-tryouts').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (dt && dt._flatpickr) setTimeout(() => dt._flatpickr.open(), 350);
 }
 
 /* ── ARCHIVE / RESTORE TRYOUT ── */
@@ -6315,7 +6364,7 @@ const CP_PAGES = [
   ]},
   { group: 'People', items: [
     { id: 'roster',     label: 'Roster',            desc: 'Every player on your team. Click a player to open their record.' },
-    { id: 'tryouts',    label: 'Tryouts',           desc: 'Manage tryout sessions and see who registered.' },
+    { id: 'tryouts',    label: 'Tryouts',           desc: 'Move prospects from registration to roster, and manage tryout sessions.' },
     { id: 'assistants', label: 'Assistant Coaches', desc: 'Add up to 2 assistant coaches to your public team page.' },
   ]},
   { group: 'Season', items: [
@@ -6407,7 +6456,7 @@ function portalInit(coach) {
     <div class="cp-nav-group">
       ${g.group ? `<div class="cp-nav-label">${esc(g.group)}</div>` : ''}
       ${g.items.map(it => `
-        <button type="button" class="cp-nav-item" data-nav="${it.id}" onclick="portalNav('${it.id}')">
+        <button type="button" class="cp-nav-item" data-nav="${it.id}" onclick="portalNav('${it.id === 'tryouts' ? 'pipeline' : it.id}')">
           ${cpIcon(it.id)}<span style="flex:1">${esc(it.label)}</span><span class="cp-nav-badge" data-badge="${it.id}" hidden></span>
         </button>`).join('')}
     </div>`).join('');
@@ -6496,7 +6545,7 @@ function portalFeeDisplay() {
 }
 
 function portalNav(id) {
-  if (id === 'tryouts' && CP_ALIASES[_activePanel] === 'tryouts') { portalCloseNav(); return; }
+  if ((id === 'tryouts' || id === 'pipeline') && (CP_ALIASES[_activePanel] === 'tryouts' || _activePanel === 'tryouts')) { portalCloseNav(); return; }
   switchPanel(id);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -6542,7 +6591,7 @@ function portalUpdateBand() {
     const n = CP.regs ? cpConfirmedRegs(CP.regs).length : null;
     const tab = (id, label, tail) => `<button type="button" role="tab" aria-selected="${name === id}" class="${name === id ? 'on' : ''}" onclick="switchPanel('${id}')">${label}${tail || ''}</button>`;
     extra = `<div class="cp-seg cp-band-seg" role="tablist">
-      ${tab('tryouts', 'Sessions')}${tab('tryreg', 'Registrations', n != null ? ` <span class="cnt">${n}</span>` : '')}${tab('pipeline', 'Pipeline', ' <span class="cp-soon-tag">Soon</span>')}</div>`;
+      ${tab('pipeline', 'Pipeline')}${tab('tryouts', 'Sessions')}${tab('tryreg', 'Registrations', n != null ? ` <span class="cnt">${n}</span>` : '')}</div>`;
   }
   const prof = document.getElementById('tf-player-view');
   if (active === 'financials' && prof && prof.style.display !== 'none' && prof.innerHTML.trim()) {
@@ -7045,45 +7094,42 @@ async function portalDrawerRemove(id) {
   await deletePlayer(id);      // existing confirm + API + re-render
 }
 
-/* ── TRYOUT PIPELINE (UI from the design; only "Registered" is live data) ──
-   ROADMAP: add stages (evaluated / offered / committed) to registrations, then enable moving cards. */
+/* ── TRYOUT PIPELINE (design) ─────────────────────────────────
+   ROADMAP: stage moves are UI-only (in memory, reset on reload) until the backend
+   stores a stage on each registration. Registered = confirmed registrations. */
+const CP_STAGES = [['Registered', '#8b95a6'], ['Evaluated', '#1d3fc6'], ['Offered', '#d9a441'], ['Committed', '#16a34a']];
 async function portalRenderPipeline() {
   const el = document.getElementById('panel-pipeline');
   if (!el) return;
   if (!CP.regs) {
-    el.innerHTML = '<div class="cp-card"><div class="cp-empty">Loading…</div></div>';
+    el.innerHTML = '<div class="cp-empty">Loading…</div>';
     try { CP.regs = (await cpGet('/api/coach/tryout-registrations')).registrations || []; } catch (e) { CP.regs = []; }
     portalUpdateBand();
   }
+  CP.pipeStage = CP.pipeStage || {};
   const regs = cpConfirmedRegs(CP.regs);
-  const lanes = [['registered', 'Registered', '#1d3fc6'], ['evaluated', 'Evaluated', '#7c3aed'], ['offered', 'Offered', '#b45309'], ['committed', 'Committed', '#16a34a']];
-  el.innerHTML = `
-    <div class="cp-card">
-      <div class="cp-card-head"><div><div class="cp-card-title">Tryout pipeline</div>
-        <div class="cp-card-sub">Move prospects from registration to roster. Moving players between stages is coming soon — for now the board shows who registered.</div></div></div>
-      <div class="cp-card-body"><div class="cp-board">
-        ${lanes.map(([id, label, color]) => {
-          const list = id === 'registered' ? regs : [];
-          return `<div class="cp-lane" style="--lane:${color}">
-            <div class="cp-lane-h"><span>${label}</span><span class="cp-lane-n">${list.length}</span></div>
-            ${list.map(r => `
-              <div class="cp-pcard">
-                <div class="cp-pcard-top">
-                  <span class="cp-av" style="background:${color}">${esc(cpInitials(r.player_name))}</span>
-                  <div style="min-width:0"><div style="font-weight:600;font-size:13.5px">${esc(r.player_name || '—')}</div>
-                    <div class="cp-li-s">${esc([r.age ? 'Age ' + r.age : '', r.grad_year ? 'Class of ' + r.grad_year : ''].filter(Boolean).join(' · ') || r.email || '')}</div></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px">
-                  ${[r.pos1, r.pos2].filter(Boolean).length ? `<span class="cp-badge blue">${esc([r.pos1, r.pos2].filter(Boolean).join(' / '))}</span>` : '<span></span>'}
-                  <span class="cp-li-s">${esc(r.tryout_date || '')}</span>
-                </div>
-              </div>`).join('')}
-            ${list.length ? '' : `<div class="cp-lane-empty">${id === 'registered' ? 'No registrations yet' : 'Coming soon'}</div>`}
-          </div>`;
-        }).join('')}
-      </div></div>
-    </div>`;
+  const lanes = CP_STAGES.map(() => []);
+  regs.forEach((r, i) => lanes[Math.min(3, CP.pipeStage[r._id || i] || 0)].push({ r, i }));
+  const tryoutLabel = v => { const d = new Date(v); return isNaN(d) ? (v ? esc(v) + ' tryout' : '') : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' tryout'; };
+  el.innerHTML = `<div class="cp-pl">${CP_STAGES.map(([label, dot], si) => `
+    <div class="cp-pl-lane">
+      <div class="cp-pl-h"><span><i style="background:${dot}"></i>${label}</span><b>${lanes[si].length}</b></div>
+      ${lanes[si].map(({ r, i }) => {
+        const key = esc(r._id || i);
+        const meta = [r.age ? 'Age ' + r.age : '', (r.grad_year || r.gradYear) ? 'Class of ' + (r.grad_year || r.gradYear) : ''].filter(Boolean).join(' · ') || r.email || '';
+        const pos = [r.pos1, r.pos2].filter(Boolean).join(' / ');
+        return `<div class="cp-pl-card">
+          <div class="cp-pl-top"><span class="cp-av" style="background:${CP_AV[i % CP_AV.length]}">${esc(cpInitials(r.player_name))}</span>
+            <div style="min-width:0"><div class="cp-pl-name">${esc(r.player_name || '—')}</div><div class="cp-li-s">${esc(meta)}</div></div></div>
+          <div class="cp-pl-foot">
+            ${pos ? `<span class="cp-badge blue">${esc(pos)}</span>` : ''}<span class="cp-li-s" style="flex:1">${tryoutLabel(r.tryout_date)}</span>
+            ${si < 3 ? `<button type="button" class="cp-pl-move" onclick="portalPipeMove('${key}', ${si + 1})">${CP_STAGES[si + 1][0]} →</button>`
+                     : '<span class="cp-pl-done">On roster</span>'}
+          </div></div>`;
+      }).join('') || '<div class="cp-pl-empty">No players here yet</div>'}
+    </div>`).join('')}</div>`;
 }
+function portalPipeMove(key, stage) { CP.pipeStage = CP.pipeStage || {}; CP.pipeStage[key] = stage; portalRenderPipeline(); }
 
 /* ── PUBLIC PREVIEW cards (My Profile / Team Details) ──────────── */
 async function portalRenderPreview(kind) {
