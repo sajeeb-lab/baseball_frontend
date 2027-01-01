@@ -1695,6 +1695,10 @@ body .tfp-rem-note { margin-top: 4px; }
 .cp-nt-s { font-size: 12px; color: #6b7587; }
 .cp-nt-dot { flex: 0 0 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #1d3fc6; }
 @media (max-width: 640px) { .cp-notif { position: fixed; top: 60px; right: 12px; left: 12px; width: auto; } }
+/* Edit player: parent sections */
+body #edit-overlay .edit-modal-body { max-height: min(68vh, 640px); overflow-y: auto; }
+body #edit-overlay .ep-sec { margin-top: 8px; padding-top: 14px; border-top: 1px solid #eef1f5; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a94a6; }
+@media (max-width: 560px) { body #edit-overlay .edit-modal-grid { grid-template-columns: 1fr; } }
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -3151,6 +3155,11 @@ function renderDashRoster(players) {
   if (typeof portalRenderRoster === 'function') portalRenderRoster(players);
 }
 
+// Parent fields in the Edit Player form → roster record keys
+const EP_PARENT_FIELDS = [
+  ['ep-father-first', 'fatherFirst'], ['ep-father-last', 'fatherLast'], ['ep-father-email', 'fatherEmail'], ['ep-father-cell', 'fatherCell'],
+  ['ep-mother-first', 'motherFirst'], ['ep-mother-last', 'motherLast'], ['ep-mother-email', 'motherEmail'], ['ep-mother-cell', 'motherCell'],
+];
 function openEditPlayer(id) {
   const p = dashRosterData.find(x => x._id === id);
   if (!p) return;
@@ -3164,6 +3173,8 @@ function openEditPlayer(id) {
   document.getElementById('ep-position').value = p.position || '';
   document.getElementById('ep-email').value    = p.email    || '';
   document.getElementById('ep-cell').value     = p.cell     || '';
+  EP_PARENT_FIELDS.forEach(([id, key]) => { document.getElementById(id).value = p[key] || ''; });
+  const epMsg = document.getElementById('ep-msg'); if (epMsg) epMsg.textContent = '';
   document.getElementById('edit-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -3188,12 +3199,22 @@ async function saveEditPlayer() {
     email:    document.getElementById('ep-email').value.trim(),
     cell:     document.getElementById('ep-cell').value.trim(),
   };
+  EP_PARENT_FIELDS.forEach(([id, key]) => { payload[key] = document.getElementById(id).value.trim(); });
   if (!payload.name) { alert('Player name is required'); return; }
+  const badEmail = [['Player', payload.email], ['Father', payload.fatherEmail], ['Mother', payload.motherEmail]]
+    .find(([, v]) => v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  if (badEmail) { alert(`${badEmail[0]} email doesn’t look right.`); return; }
+  // The backend replaces the whole player record on PUT, so send every existing field (father/mother
+  // names, emails, cells, etc.) with the edited ones on top — otherwise those fields get wiped.
+  const current = dashRosterData.find(x => x._id === editingPlayerId) || {};
+  const keep = {};
+  Object.keys(current).forEach(k => { if (!['_id', '__v', 'createdAt', 'updatedAt'].includes(k)) keep[k] = current[k]; });
+  Object.assign(keep, payload);
   const btn = document.getElementById('ep-save-btn');
   btn.textContent = 'Saving…'; btn.disabled = true;
   try {
     const res = await fetch(`${API_BASE}/api/teams/${coachId}/roster/${editingPlayerId}`, {
-      method: 'PUT', headers: authH(), body: JSON.stringify(payload)
+      method: 'PUT', headers: authH(), body: JSON.stringify(keep)
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Failed');
@@ -4898,6 +4919,7 @@ async function tfAfterReminder(pid) {
   if (prof && prof.style.display !== 'none' && prof.querySelector(`[data-pid="${pid}"]`)) tfRerenderPlayer(pid);
   if (typeof portalRefreshBadges === 'function') portalRefreshBadges(true);
   if (typeof portalNotifRefresh === 'function') portalNotifRefresh();
+  if (typeof _activePanel !== 'undefined' && _activePanel === 'home' && typeof portalLoadHome === 'function') portalLoadHome();
 }
 async function tfSendReminder(pid) {
   if (_tfRemBusy.has(pid)) return;
@@ -5878,12 +5900,47 @@ loadDashboard();
           <input class="field-input" type="text" id="ep-state" placeholder="e.g. TN" maxlength="2">
         </div>
         <div class="field-group" style="grid-column:1/-1">
-          <label class="field-label">Email</label>
+          <label class="field-label">Player Email</label>
           <input class="field-input" type="email" id="ep-email" placeholder="email@example.com">
         </div>
         <div class="field-group" style="grid-column:1/-1">
-          <label class="field-label">Cell Phone</label>
+          <label class="field-label">Player Cell Phone</label>
           <input class="field-input" type="tel" id="ep-cell" placeholder="(000) 000-0000">
+        </div>
+
+        <div class="ep-sec" style="grid-column:1/-1">Father</div>
+        <div class="field-group">
+          <label class="field-label" for="ep-father-first">Father First Name</label>
+          <input class="field-input" type="text" id="ep-father-first" placeholder="First name">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-father-last">Father Last Name</label>
+          <input class="field-input" type="text" id="ep-father-last" placeholder="Last name">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-father-email">Father Email</label>
+          <input class="field-input" type="email" id="ep-father-email" placeholder="email@example.com">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-father-cell">Father Cell Phone</label>
+          <input class="field-input" type="tel" id="ep-father-cell" placeholder="(000) 000-0000">
+        </div>
+        <div class="ep-sec" style="grid-column:1/-1">Mother</div>
+        <div class="field-group">
+          <label class="field-label" for="ep-mother-first">Mother First Name</label>
+          <input class="field-input" type="text" id="ep-mother-first" placeholder="First name">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-mother-last">Mother Last Name</label>
+          <input class="field-input" type="text" id="ep-mother-last" placeholder="Last name">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-mother-email">Mother Email</label>
+          <input class="field-input" type="email" id="ep-mother-email" placeholder="email@example.com">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ep-mother-cell">Mother Cell Phone</label>
+          <input class="field-input" type="tel" id="ep-mother-cell" placeholder="(000) 000-0000">
         </div>
       </div>
     </div>
@@ -7181,10 +7238,19 @@ async function portalLoadHome() {
   ];
 
   const tasks = [];
-  if (overdue.length) tasks.push({ t: `${overdue.length} famil${overdue.length === 1 ? 'y is' : 'ies are'} past the payment deadline`,
-    s: `${cpMoney2(overdueAmt)} outstanding` + (() => { const n = overdue.filter(p => tfReminderInv(p._id)).length; return n ? ` · ${n} reminded` : ''; })(), cta: 'View', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
+  if (overdue.length) {
+    // "Send reminders" sends the bulk reminder (Team Financials → tfSendReminders); once every family has one it links to Team Financials
+    const dls = [...new Set(overdue.map(p => p.payment_deadline).filter(Boolean))];
+    const dlTxt = dls.length === 1 ? ` · deadline was ${cpDate(dls[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : '';
+    const reminded = overdue.filter(p => tfReminderInv(p._id)).length;
+    const todo = overdue.filter(p => !tfRemBlock(p) && !tfReminderInv(p._id)).length;
+    tasks.push({ t: `${overdue.length} famil${overdue.length === 1 ? 'y is' : 'ies are'} past the payment deadline`,
+      s: `${cpMoney2(overdueAmt)} outstanding${dlTxt}${reminded ? ` · ${reminded} reminded` : ''}`,
+      cta: todo ? 'Send reminders' : 'View', act: todo ? 'tfSendReminders()' : '', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
+  }
   if (!budgets.length) tasks.push({ t: 'No season budget yet', s: 'Build it in the Budget Calculator to set your player fee', cta: 'Build', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
-  else if (draft) tasks.push({ t: 'Budget draft isn’t published', s: `${cpMoney2(draft.total)} total · ${cpMoney2(draft.per_player)} per player`, cta: 'Review', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
+  else if (draft) tasks.push({ t: 'Budget draft isn’t published', s: (() => { const d = cpDate(draft.updated_at || draft.created_at || draft.date);
+      return (d ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ' draft · ' : '') + `${cpMoney2(draft.per_player)} per player`; })(), cta: 'Review', icon: 'calculator', chip: '#fdf1d8', ink: '#b45309', go: 'calculator' });
   if (fin && !finSetup) tasks.push({ t: 'Team financial setup isn’t saved', s: 'Families get a payment plan once it’s set up', cta: 'Set up', icon: 'financials', chip: '#e6f6ec', ink: '#15803d', go: 'financials' });
   if (!upcomingTryouts.length) tasks.push({ t: 'No upcoming tryouts scheduled', s: 'Families can’t register until you add a session', cta: 'Schedule', icon: 'tryouts', chip: '#e8edfb', ink: '#1d3fc6', go: 'tryouts' });
   if (asst < 2) tasks.push({ t: asst ? 'One assistant coach slot is open' : 'Assistant coaches aren’t set up', s: `${asst} of 2 shown on your team page`, cta: 'Add', icon: 'assistants', chip: '#eef1f5', ink: '#3b4658', go: 'assistants' });
@@ -7221,7 +7287,7 @@ async function portalLoadHome() {
             <div class="cp-li">
               <span class="cp-li-ic" style="background:${t.chip};color:${t.ink}">${cpIcon(t.icon, 16, null, 2)}</span>
               <div class="cp-li-main"><div class="cp-li-t">${t.t}</div><div class="cp-li-s">${t.s}</div></div>
-              <button type="button" class="cp-btn" onclick="portalNav('${t.go}')">${t.cta}</button>
+              <button type="button" class="cp-btn" onclick="${t.act || `portalNav('${t.go}')`}">${t.cta}</button>
             </div>`).join('') : '<div class="cp-empty">You’re all caught up. 🎉</div>'}
         </div>
         <div class="cp-card">
