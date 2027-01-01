@@ -1336,6 +1336,71 @@ body #p-bio { min-height: 0; padding: 12px; line-height: 1.6; }
 .cp-pv-cta { height: 40px; border-radius: 8px; background: #c8102e; color: #fff; display: grid; place-items: center; font-family: 'Oswald', sans-serif;
   font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 
+/* Budget Calculator (design: Finances → Budget Calculator) */
+body .cp-calc #budget-form-wrap { align-self: flex-start; gap: 0; }
+.cp-cs { padding: 18px 20px; border-bottom: 1px solid #eef1f5; display: flex; flex-direction: column; gap: 12px; }
+.cp-cs-last { border-bottom: 0; padding-top: 16px; padding-bottom: 16px; }
+.cp-cs-head { display: flex; justify-content: space-between; align-items: baseline; }
+.cp-cs-head span { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #0b1628; }
+.cp-cs-head b { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; color: #5b6678; }
+.cp-cs-grid { display: grid; gap: 12px; }
+.cp-cs-grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cp-cs-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .cp-cs-grid.c2, .cp-cs-grid.c3 { grid-template-columns: 1fr; } }
+body .cp-calc .calc-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+body .cp-calc .calc-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b6678; margin: 0; }
+body .cp-calc .calc-input { width: 100%; height: 42px; border: 1px solid #d8dee8; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 14px;
+  color: #0b1628; background: #fff; box-sizing: border-box; }
+body .cp-calc .calc-input:focus { outline: 0; border-color: #1d3fc6; box-shadow: 0 0 0 3px rgba(29,63,198,.12); }
+body .cp-calc .calc-prefix::before { left: 12px; color: #8b95a6; font-size: 14px; }
+body .cp-calc .calc-prefix .calc-input { padding-left: 26px; }
+body .cp-calc .calc-other-wrap { display: flex; flex-direction: column; gap: 12px; }
+body .cp-calc .calc-other-wrap:empty { display: none; }
+body .cp-calc .calc-other-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+body .cp-calc .calc-other-row > div[style] { padding-top: 0 !important; }
+body .cp-calc .calc-remove-btn { width: 42px; height: 42px; border: 1px solid #f3c1c9; border-radius: 8px; background: #fff; color: #c8102e; }
+body .cp-calc .calc-remove-btn:hover { background: #fff1f3; }
+body .cp-calc .calc-remove-btn svg { width: 16px; height: 16px; }
+body .cp-calc .calc-add-other-btn { align-self: flex-start; height: 36px; padding: 0 14px; margin: 0; background: #fff; border: 1.5px dashed #c3cbd8;
+  border-radius: 8px; font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  color: #3b4658; cursor: pointer; }
+body .cp-calc .calc-add-other-btn:hover { border-color: #0b1628; color: #0b1628; }
+
+.cp-calc-side { position: sticky; top: 84px; align-self: flex-start; display: flex; flex-direction: column; gap: 14px; }
+body .cp-calc .calc-totals-card { margin: 0; background: linear-gradient(160deg, #0b1628, #13254a); color: #fff; border: 0; border-radius: 12px; padding: 20px;
+  display: flex; flex-direction: column; gap: 4px; }
+body .cp-calc .calc-totals-title { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+  color: #fff; margin: 0 0 8px; padding: 0; border: 0; background: none; }
+body .cp-calc .calc-total-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); background: none; }
+body .cp-calc .calc-total-label { color: #c5cde0; font-size: 13px; font-weight: 400; }
+body .cp-calc .calc-total-value { color: #fff; font-weight: 600; font-size: 13px; font-family: inherit; white-space: nowrap; }
+body .cp-calc .calc-total-row.highlight { border-bottom: 0; padding-top: 12px; align-items: baseline; }
+body .cp-calc .calc-total-row.highlight .calc-total-label { color: #fff; font-weight: 600; font-size: 14px; }
+body .cp-calc .calc-total-row.highlight .calc-total-value { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 22px; color: #ffd23f; }
+.cp-fee-box { margin-top: 12px; background: #c8102e; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.cp-fee-lbl { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.cp-fee-val { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1; }
+
+.cp-calc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body .cp-calc-actions button { margin: 0; width: 100%; justify-content: center; font-family: 'Oswald', sans-serif; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; border-radius: 8px; cursor: pointer; }
+body .cp-calc-actions .budget-publish-btn { grid-column: span 2; height: 44px; background: #1d3fc6; color: #fff; border: 0; font-size: 14px; padding: 0; }
+body .cp-calc-actions .budget-publish-btn:hover { background: #1834a6; }
+body .cp-calc-actions .save-btn { height: 40px; padding: 0; background: #0b1628; color: #fff; border: 0; font-size: 13px; }
+body .cp-calc-actions .calc-reset-btn { height: 40px; padding: 0; background: #fff; color: #0b1628; border: 1px solid #cfd6e1; font-size: 13px; }
+body .cp-calc-actions .calc-reset-btn:hover { border-color: #0b1628; background: #fff; }
+body .cp-calc-actions .edit-cancel-btn { grid-column: span 2; }
+.cp-saved-card { background: #fff; border: 1px solid #e2e6ee; border-radius: 12px; box-shadow: 0 1px 2px rgba(11,22,40,.04), 0 4px 16px rgba(11,22,40,.04);
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cp-saved-h { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5b6678; }
+.cp-saved-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cp-saved-date { font-weight: 600; font-size: 14px; color: #0b1628; }
+.cp-saved-date span { font-weight: 400; color: #8b95a6; font-size: 12px; }
+.cp-saved-sub { font-size: 12px; color: #5b6678; }
+.cp-saved-badge { font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.cp-saved-badge.draft { background: #fdf1d8; color: #92400e; }
+.cp-saved-badge.pub { background: #e6f6ec; color: #15803d; }
+
 /* Tryout tabs sit in the blue band */
 .cp-root .cp-band-seg { margin: 18px 0 0; }
 </style>
@@ -2119,57 +2184,66 @@ function renderDashboard(coach){
 
     <!-- COST CALCULATOR PANEL -->
     <div class="dash-panel" id="panel-calculator">
-      <div class="card" id="budget-form-wrap">
-        <div class="card-header">Team Budget Calculator</div>
-        <div class="card-body">
-          <span class="calc-section-title">Budget Setup</span>
-          <div class="calc-grid">
-            <div class="calc-field"><label class="calc-label">Number of Paying Players</label><input class="calc-input" type="number" id="calc-players" placeholder="e.g. 14" min="0" oninput="calcUpdate()"></div>
-            <div class="calc-field"><label class="calc-label"># of Seasons</label><input class="calc-input" type="number" id="calc-seasons" placeholder="e.g. 2" min="0" oninput="calcUpdate()"></div>
-          </div>
-          <hr class="calc-divider">
-          <span class="calc-section-title">Tournaments / Events</span>
-          <div class="calc-grid">
-            <div class="calc-field"><label class="calc-label">Number of Events</label><input class="calc-input" type="number" id="calc-num-events" placeholder="e.g. 10" min="0" oninput="calcUpdate()"></div>
-            <div class="calc-field"><label class="calc-label">Average Cost per Event</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-event-cost" placeholder="e.g. 500" min="0" oninput="calcUpdate()"></div></div>
-          </div>
-          <hr class="calc-divider">
-          <span class="calc-section-title">Coaching Costs</span>
-          <div class="calc-grid">
-            <div class="calc-field"><label class="calc-label">Head Coach Pay</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-head-pay" placeholder="e.g. 3000" min="0" oninput="calcUpdate()"></div></div>
-            <div class="calc-field"><label class="calc-label">Assistant Coach Pay</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-asst-pay" placeholder="e.g. 1500" min="0" oninput="calcUpdate()"></div></div>
-          </div>
-          <hr class="calc-divider">
-          <span class="calc-section-title">Travel & Accommodations</span>
-          <div class="calc-grid">
-            <div class="calc-field"><label class="calc-label">Rentals</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-rentals" placeholder="e.g. 800" min="0" oninput="calcUpdate()"></div></div>
-            <div class="calc-field"><label class="calc-label">Gas</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-gas" placeholder="e.g. 600" min="0" oninput="calcUpdate()"></div></div>
-          </div>
-          <div class="calc-grid" style="margin-top:.85rem">
-            <div class="calc-field"><label class="calc-label">Nights of Hotels</label><input class="calc-input" type="number" id="calc-hotel-nights" placeholder="e.g. 5" min="0" oninput="calcUpdate()"></div>
-            <div class="calc-field"><label class="calc-label">Average Hotel Cost per Night</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-hotel-avg" placeholder="e.g. 120" min="0" oninput="calcUpdate()"></div></div>
-          </div>
-          <hr class="calc-divider">
-          <span class="calc-section-title">Equipment & Misc</span>
-          <div class="calc-grid">
-            <div class="calc-field"><label class="calc-label">No. of Coach Uniforms</label><input class="calc-input" type="number" id="calc-uniforms" placeholder="e.g. 3" min="0" oninput="calcUpdate()"></div>
-            <div class="calc-field"><label class="calc-label">Uniform Cost Each</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-uniform-cost" placeholder="e.g. 80" min="0" oninput="calcUpdate()"></div></div>
-          </div>
-          <div class="calc-grid" style="margin-top:.85rem">
-            <div class="calc-field"><label class="calc-label">Equipment (Balls, Fungo, etc.)</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-equipment" placeholder="e.g. 400" min="0" oninput="calcUpdate()"></div></div>
-            <div class="calc-field"><label class="calc-label">Coach Liability Insurance</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-insurance" placeholder="e.g. 200" min="0" oninput="calcUpdate()"></div></div>
+      <div class="cp-row cp-calc">
+        <!-- CALCULATOR (same input ids → calcUpdate / save / publish unchanged) -->
+        <div class="card cp-grow2" id="budget-form-wrap" style="flex-basis:520px">
+          <div class="card-header">Team Budget Calculator</div>
+
+          <div class="cp-cs">
+            <div class="cp-cs-head"><span>Budget Setup</span></div>
+            <div class="cp-cs-grid c2">
+              <div class="calc-field"><label class="calc-label" for="calc-players">Paying Players</label><input class="calc-input" type="number" id="calc-players" placeholder="e.g. 14" min="0" oninput="calcUpdate()"></div>
+              <div class="calc-field"><label class="calc-label" for="calc-seasons">Seasons</label><input class="calc-input" type="number" id="calc-seasons" placeholder="e.g. 2" min="0" oninput="calcUpdate()"></div>
+            </div>
           </div>
 
-          <hr class="calc-divider">
-          <span class="calc-section-title">Other Expenses</span>
-          <div class="calc-other-wrap" id="calc-other-wrap"></div>
-          <button class="calc-add-other-btn" onclick="addOther()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Other Expense
-          </button>
+          <div class="cp-cs">
+            <div class="cp-cs-head"><span>Tournaments / Events</span><b id="cs-events">$0.00</b></div>
+            <div class="cp-cs-grid c2">
+              <div class="calc-field"><label class="calc-label" for="calc-num-events">Number of Events</label><input class="calc-input" type="number" id="calc-num-events" placeholder="e.g. 10" min="0" oninput="calcUpdate()"></div>
+              <div class="calc-field"><label class="calc-label" for="calc-event-cost">Avg Cost per Event</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-event-cost" placeholder="e.g. 500" min="0" oninput="calcUpdate()"></div></div>
+            </div>
+          </div>
+
+          <div class="cp-cs">
+            <div class="cp-cs-head"><span>Coaching Costs</span><b id="cs-coaching">$0.00</b></div>
+            <div class="cp-cs-grid c2">
+              <div class="calc-field"><label class="calc-label" for="calc-head-pay">Head Coach Pay</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-head-pay" placeholder="e.g. 3000" min="0" oninput="calcUpdate()"></div></div>
+              <div class="calc-field"><label class="calc-label" for="calc-asst-pay">Assistant Coach Pay</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-asst-pay" placeholder="e.g. 1500" min="0" oninput="calcUpdate()"></div></div>
+            </div>
+          </div>
+
+          <div class="cp-cs">
+            <div class="cp-cs-head"><span>Travel &amp; Accommodations</span><b id="cs-travel">$0.00</b></div>
+            <div class="cp-cs-grid c3">
+              <div class="calc-field"><label class="calc-label" for="calc-rentals">Rentals</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-rentals" placeholder="e.g. 800" min="0" oninput="calcUpdate()"></div></div>
+              <div class="calc-field"><label class="calc-label" for="calc-gas">Gas</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-gas" placeholder="e.g. 600" min="0" oninput="calcUpdate()"></div></div>
+              <div class="calc-field"><label class="calc-label" for="calc-hotel-nights">Hotel Nights</label><input class="calc-input" type="number" id="calc-hotel-nights" placeholder="e.g. 5" min="0" oninput="calcUpdate()"></div>
+              <div class="calc-field"><label class="calc-label" for="calc-hotel-avg">Avg Hotel / Night</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-hotel-avg" placeholder="e.g. 120" min="0" oninput="calcUpdate()"></div></div>
+            </div>
+          </div>
+
+          <div class="cp-cs">
+            <div class="cp-cs-head"><span>Equipment &amp; Misc</span><b id="cs-equip">$0.00</b></div>
+            <div class="cp-cs-grid c3">
+              <div class="calc-field"><label class="calc-label" for="calc-uniforms">Coach Uniforms</label><input class="calc-input" type="number" id="calc-uniforms" placeholder="e.g. 3" min="0" oninput="calcUpdate()"></div>
+              <div class="calc-field"><label class="calc-label" for="calc-uniform-cost">Uniform Cost Each</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-uniform-cost" placeholder="e.g. 80" min="0" oninput="calcUpdate()"></div></div>
+              <div class="calc-field"><label class="calc-label" for="calc-equipment">Equipment (Balls, Fungo…)</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-equipment" placeholder="e.g. 400" min="0" oninput="calcUpdate()"></div></div>
+              <div class="calc-field"><label class="calc-label" for="calc-insurance">Coach Liability Insurance</label><div class="calc-prefix"><input class="calc-input" type="number" id="calc-insurance" placeholder="e.g. 200" min="0" oninput="calcUpdate()"></div></div>
+            </div>
+          </div>
+
+          <div class="cp-cs cp-cs-last">
+            <div class="calc-other-wrap" id="calc-other-wrap"></div>
+            <button type="button" class="calc-add-other-btn" onclick="addOther()">+ Add Other Expense</button>
+          </div>
+        </div>
+
+        <!-- SUMMARY + ACTIONS + SAVED BUDGET -->
+        <div class="cp-grow1 cp-calc-side" style="flex-basis:300px">
           <div class="calc-totals-card">
             <div class="calc-totals-title">Budget Summary</div>
-            <div class="calc-total-row"><span class="calc-total-label">Total Tournaments / Events</span><span class="calc-total-value" id="ct-tournaments">$0.00</span></div>
+            <div class="calc-total-row"><span class="calc-total-label">Tournaments / Events</span><span class="calc-total-value" id="ct-tournaments">$0.00</span></div>
             <div class="calc-total-row"><span class="calc-total-label">Head Coach Pay</span><span class="calc-total-value" id="ct-head">$0.00</span></div>
             <div class="calc-total-row"><span class="calc-total-label">Assistant Coach Pay</span><span class="calc-total-value" id="ct-asst">$0.00</span></div>
             <div class="calc-total-row"><span class="calc-total-label">Rentals</span><span class="calc-total-value" id="ct-rentals">$0.00</span></div>
@@ -2178,38 +2252,26 @@ function renderDashboard(coach){
             <div class="calc-total-row"><span class="calc-total-label">Coach Uniforms</span><span class="calc-total-value" id="ct-uniforms">$0.00</span></div>
             <div class="calc-total-row"><span class="calc-total-label">Equipment</span><span class="calc-total-value" id="ct-equipment">$0.00</span></div>
             <div class="calc-total-row"><span class="calc-total-label">Coach Liability Insurance</span><span class="calc-total-value" id="ct-insurance">$0.00</span></div>
-            <div class="calc-total-row"><span class="calc-total-label">Ambassadors Baseball <span style="font-size:.75rem;opacity:.7;font-weight:400">($450 × Players)</span></span><span class="calc-total-value" id="ct-ambassadors">$0.00</span></div>
+            <div class="calc-total-row"><span class="calc-total-label">Ambassadors Baseball ($450 × players)</span><span class="calc-total-value" id="ct-ambassadors">$0.00</span></div>
             <div id="ct-other-rows"></div>
-            <div class="calc-total-row highlight"><span class="calc-total-label">Total Expenses</span><span class="calc-total-value" id="ct-total">$0.00</span></div>
-            <div class="calc-total-row grand"><span class="calc-total-label">Player Fee (Total Expenses &divide; Paying Players)</span><span class="calc-total-value" id="ct-player-fee">$0.00</span></div>
+            <div class="calc-total-row highlight"><span class="calc-total-label">Total expenses</span><span class="calc-total-value" id="ct-total">$0.00</span></div>
+            <div class="cp-fee-box">
+              <span class="cp-fee-lbl">Player fee · ÷ <span id="ct-fee-players">0</span> players</span>
+              <span class="cp-fee-val" id="ct-player-fee">$0.00</span>
+            </div>
           </div>
-          <div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
-            <button class="save-btn" id="save-budget-btn" onclick="saveBudgetAsDraft()" style="margin-top:0">
-              <span id="save-budget-txt">Save as Draft</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg>
-            </button>
-            <button class="calc-reset-btn" onclick="calcReset()" style="margin-top:0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
-              Reset Calculator
-            </button>
-            <button class="budget-publish-btn" id="publish-budget-form-btn" onclick="publishBudgetFromForm()" style="margin-top:0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M5 12l5 5L20 7"/></svg>
-              Publish
-            </button>
-            <button class="edit-cancel-btn" id="cancel-edit-budget-btn" onclick="cancelEditBudget()" style="display:none;margin-top:0">Cancel</button>
+          <div class="cp-calc-actions">
+            <button type="button" class="budget-publish-btn" id="publish-budget-form-btn" onclick="publishBudgetFromForm()">Publish Budget</button>
+            <button type="button" class="save-btn" id="save-budget-btn" onclick="saveBudgetAsDraft()"><span id="save-budget-txt">Save Draft</span></button>
+            <button type="button" class="calc-reset-btn" onclick="calcReset()">Reset</button>
+            <button type="button" class="edit-cancel-btn" id="cancel-edit-budget-btn" onclick="cancelEditBudget()" style="display:none">Cancel</button>
           </div>
-        </div>
-      </div>
-
-      <!-- SAVED BUDGETS -->
-      <div class="card" style="margin-top:1.4rem">
-        <div class="card-header">Saved Budgets</div>
-        <div class="card-body">
-          <div id="saved-budgets-wrap">
-            <div class="no-tryouts-dash" style="grid-column:1/-1">No budgets saved yet. Fill in the calculator and click Save Budget.</div>
+          <div class="cp-saved-card">
+            <div class="cp-saved-h">Saved budgets</div>
+            <div id="saved-budgets-wrap"><div class="cp-li-s">No budget saved yet.</div></div>
+            <!-- kept for the existing viewBudget() code; the summary above replaces it -->
+            <div id="budget-inline-detail" style="display:none"></div>
           </div>
-          <!-- INLINE BUDGET DETAIL -->
-          <div id="budget-inline-detail" style="display:none;margin-top:1.4rem;border-top:2px solid var(--mid);padding-top:1.2rem"></div>
         </div>
       </div>
 
@@ -4662,7 +4724,7 @@ function calcUpdate() {
   const btn = document.getElementById('save-budget-btn');
   const txt = document.getElementById('save-budget-txt');
   if (btn) { btn.disabled = false; btn.style.background = ''; }
-  if (txt && txt.textContent === 'Saved! ✓') txt.textContent = 'Save as Draft';
+  if (txt && txt.textContent === 'Saved! ✓') txt.textContent = 'Save Draft';
   const tournaments = val('calc-num-events') * val('calc-event-cost');
   const head        = val('calc-head-pay');
   const asst        = val('calc-asst-pay');
@@ -4705,6 +4767,13 @@ function calcUpdate() {
   set('ct-ambassadors', ambassadors);
   set('ct-total', total);
   set('ct-player-fee', perPlayer);
+  // Section totals (new design)
+  set('cs-events', tournaments);
+  set('cs-coaching', head + asst);
+  set('cs-travel', rentals + gas + hotels);
+  set('cs-equip', uniforms + equipment + insurance);
+  const feePlayers = document.getElementById('ct-fee-players');
+  if (feePlayers) feePlayers.textContent = players || 0;
 
   const otherEl = document.getElementById('ct-other-rows');
   if (otherEl) otherEl.innerHTML = otherRowsHtml;
@@ -4792,11 +4861,11 @@ async function saveBudgetAsDraft() {
     btn.style.background = '#16a34a';
     const cancelBtn = document.getElementById('cancel-edit-budget-btn');
     if (cancelBtn) cancelBtn.style.display = 'none';
-    setTimeout(() => { txt.textContent = 'Save as Draft'; btn.style.background = ''; btn.disabled = false; }, 2000);
+    setTimeout(() => { txt.textContent = 'Save Draft'; btn.style.background = ''; btn.disabled = false; }, 2000);
     await loadBudgetsLocal();
   } catch(err) {
     alert('Error: ' + err.message);
-    txt.textContent = 'Save as Draft';
+    txt.textContent = 'Save Draft';
     btn.disabled = false;
   }
 }
@@ -4864,7 +4933,7 @@ async function publishBudgetFromForm() {
   } catch(err) {
     alert('Error: ' + err.message);
   } finally {
-    if (publishBtn) { publishBtn.disabled = false; publishBtn.textContent = 'Publish'; }
+    if (publishBtn) { publishBtn.disabled = false; publishBtn.textContent = 'Publish Budget'; }
   }
 }
 
@@ -5097,7 +5166,7 @@ function openEditBudget(id) {
 
   // Update button labels — always Save as Draft
   const txt = document.getElementById('save-budget-txt');
-  if (txt) txt.textContent = 'Save as Draft';
+  if (txt) txt.textContent = 'Save Draft';
   const cancelBtn = document.getElementById('cancel-edit-budget-btn');
   if (cancelBtn) cancelBtn.style.display = '';
 
@@ -5107,7 +5176,7 @@ function openEditBudget(id) {
 function cancelEditBudget() {
   _editingBudgetId = null;
   const txt = document.getElementById('save-budget-txt');
-  if (txt) txt.textContent = 'Save as Draft';
+  if (txt) txt.textContent = 'Save Draft';
   const cancelBtn = document.getElementById('cancel-edit-budget-btn');
   if (cancelBtn) cancelBtn.style.display = 'none';
   const formWrap = document.getElementById('budget-form-wrap');
@@ -5173,58 +5242,66 @@ async function saveEditBudget() {
 }
 
 function renderSavedBudgets() {
-  const wrap       = document.getElementById('saved-budgets-wrap');
-  const formWrap   = document.getElementById('budget-form-wrap');
+  // New design: the calculator is always visible. If a budget exists it is loaded into the
+  // calculator in edit mode (same as the old "Edit" button), so Save Draft / Publish update it.
+  const wrap         = document.getElementById('saved-budgets-wrap');
+  const formWrap     = document.getElementById('budget-form-wrap');
   const inlineDetail = document.getElementById('budget-inline-detail');
   if (!wrap) return;
+  if (formWrap) formWrap.style.display = '';
+  if (inlineDetail) inlineDetail.style.display = 'none';
+  const cancelBtn = document.getElementById('cancel-edit-budget-btn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
 
   if (!_savedBudgets.length) {
-    // No budget — show the calculator form so they can create one
-    if (formWrap) formWrap.style.display = '';
-    wrap.innerHTML = '';
-    if (inlineDetail) inlineDetail.style.display = 'none';
     _editingBudgetId = null;
-    const txt = document.getElementById('save-budget-txt');
-    if (txt) txt.textContent = 'Save as Draft';
-    const cancelBtn = document.getElementById('cancel-edit-budget-btn');
-    if (cancelBtn) cancelBtn.style.display = 'none';
+    wrap.innerHTML = '<div class="cp-li-s">No budget saved yet. Fill in the calculator and save a draft.</div>';
     return;
   }
 
-  // Budget exists — hide the calculator form, show the single budget card
-  if (formWrap) formWrap.style.display = 'none';
-  wrap.style.display = '';
   const b = _savedBudgets[0];
   const isDraft = !b.status || b.status === 'draft';
+  const updated = b.updated_at && b.updated_at !== b.created_at;
+  const when = new Date(updated ? b.updated_at : b.created_at);
+  const whenTxt = isNaN(when) ? (b.date || '') : when.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const money0 = n => '$' + Math.round(parseFloat(n) || 0).toLocaleString('en-US');
   wrap.innerHTML = `
-    <div class="budget-card">
-      <div class="budget-card-info">
-        <div class="budget-card-date">${(b.updated_at && b.updated_at !== b.created_at) ? new Date(b.updated_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) + ' · Updated' : new Date(b.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) + ' · Created'}</div>
-        <div class="budget-card-players">${b.players||0} Paying Players</div>
-        <div class="budget-card-total">${fmt(parseFloat(b.total)||0)} Total Expenses</div>
-        <div class="budget-card-fee">Player Fee: ${fmt(parseFloat(b.per_player)||0)} / player</div>
-      </div>
-      <div class="budget-card-actions">
-        ${isDraft ? `
-        <button class="budget-view-btn" onclick="openEditBudget('${b._id}')" style="background:var(--navy);border-color:var(--navy)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Edit Draft
-        </button>
-        <button class="budget-publish-btn" onclick="publishBudgetFromCard('${b._id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>
-          Publish
-        </button>
-        ` : `
-        <button class="budget-view-btn" onclick="openEditBudget('${b._id}')" style="background:var(--navy);border-color:var(--navy)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Edit
-        </button>
-        `}
-      </div>
+    <div class="cp-saved-row">
+      <div><div class="cp-saved-date">${esc(whenTxt)}${updated ? ' <span>· Updated</span>' : ''}</div>
+        <div class="cp-saved-sub">${b.players || 0} players · ${money0(b.total)} · ${money0(b.per_player)}/player</div></div>
+      <span class="cp-saved-badge ${isDraft ? 'draft' : 'pub'}">${isDraft ? 'DRAFT' : 'PUBLISHED'}</span>
     </div>`;
 
-  // Auto-show view detail below the card by default
-  viewBudget(b._id);
+  // Load the saved budget into the calculator
+  _editingBudgetId = b._id;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === 0 || v) ? v : ''; };
+  setVal('calc-players',      b.players);
+  setVal('calc-seasons',      b.seasons);
+  setVal('calc-num-events',   b.num_events);
+  setVal('calc-event-cost',   b.event_cost);
+  setVal('calc-head-pay',     b.head_pay);
+  setVal('calc-asst-pay',     b.asst_pay);
+  setVal('calc-rentals',      b.rentals);
+  setVal('calc-gas',          b.gas);
+  setVal('calc-hotel-nights', b.hotel_nights);
+  setVal('calc-hotel-avg',    b.hotel_avg);
+  setVal('calc-uniforms',     b.num_uniforms);
+  setVal('calc-uniform-cost', b.uniform_cost);
+  setVal('calc-equipment',    b.equipment);
+  setVal('calc-insurance',    b.insurance);
+  const otherWrap = document.getElementById('calc-other-wrap');
+  if (otherWrap) {
+    otherWrap.innerHTML = '';
+    _otherCount = 0;
+    (b.others || []).forEach(o => {
+      addOther();
+      const idx = _otherCount - 1;
+      setVal('calc-other-desc-' + idx, o.desc || 'Other');
+      setVal('calc-other-amt-' + idx, o.amt);
+    });
+  }
+  calcUpdate();
+  _budgetSaved = true;
 }
 
 async function loadBudgetsLocal() {
