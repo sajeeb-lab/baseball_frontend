@@ -1550,7 +1550,8 @@ body .cp-asst-foot .msg { margin: 0; }
 .cp-pc-band { height: 60px; background: linear-gradient(90deg, #1d3fc6, #1834a6); position: relative; display: block; }
 .cp-pc-band b { position: absolute; right: 14px; top: 4px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: rgba(255,255,255,.35); }
 .cp-pc-body { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 4px; }
-.cp-pc-av { width: 52px; height: 52px; font-size: 16px; margin-top: -26px; border: 3px solid #fff; box-sizing: content-box; }
+.cp-pc-av { position: relative; z-index: 1; width: 52px; height: 52px; font-size: 16px; margin-top: -26px; border: 3px solid #fff; box-sizing: content-box; box-shadow: 0 2px 6px rgba(11,22,40,.12); }
+.cp-pc-body { position: relative; }
 .cp-pc-name { font-weight: 700; font-size: 16px; color: #0b1628; margin-top: 6px; }
 .cp-pc-meta { font-size: 13px; color: #5b6678; }
 .cp-pc-bal { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eef1f5; margin-top: 10px; padding-top: 10px; font-size: 13.5px; color: #5b6678; }
