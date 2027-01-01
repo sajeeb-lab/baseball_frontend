@@ -4097,10 +4097,7 @@ function renderARTable() {
   const all = document.getElementById('tf-rem-all');
   if (all) {
     const od = _paidPayments.filter(p => tfIsOverdueP(p) && !tfRemBlock(p));
-    const todo = od.filter(p => !tfReminderInv(p._id));
-    all.innerHTML = !od.length ? '' : todo.length
-      ? `<button type="button" class="tf-btn tf-btn-red" onclick="tfSendReminders()">Send reminders (${todo.length})</button>`
-      : `<span class="tf-rem-sent">${TF_CHECK}All overdue families reminded</span>`;
+    all.innerHTML = od.length ? `<button type="button" class="tf-btn tf-btn-red" onclick="tfSendReminders()">Send reminders (${od.length})</button>` : '';
   }
 }
 
@@ -4870,17 +4867,26 @@ async function tfFreshPayment(pid) {
   return _playerPayments.find(x => String(x._id) === String(pid)) || null;
 }
 /** Everything needed to send a reminder, using live data. fresh=false reuses a just-fetched payments list. */
-async function tfReminderPlan(pid, fresh = true) {
+async function tfReminderPlan(pid, fresh = true, opts = {}) {
   const p = fresh ? await tfFreshPayment(pid) : _playerPayments.find(x => String(x._id) === String(pid));
   if (!p) return { block: 'Player payment record not found' };
   const block = tfRemBlock(p);
   if (block) return { p, block };
-  const invs = await tfFetchInvoices(pid);
+  // Safety checks — never invoice an amount that doesn't add up
+  const fee = parseFloat(p.total_fee) || 0, paidAmt = parseFloat(p.amount_paid) || 0, bal = parseFloat(p.balance) || 0;
+  if (!(fee > 0)) return { p, block: 'No team fee on this player’s record' };
+  if (Math.abs(fee - paidAmt - bal) > 0.01) return { p, block: `Balance doesn’t add up (fee ${'$' + fee.toFixed(2)} − paid ${'$' + paidAmt.toFixed(2)} ≠ balance ${'$' + bal.toFixed(2)}). Check this player before invoicing` };
+  if (bal > fee + 0.01) return { p, block: 'Balance is more than the team fee. Check this player before invoicing' };
+  const invs = opts.reuseInvoices && (pid in _tfInvoices) ? _tfInvoices[pid] : await tfFetchInvoices(pid);
   const live = invs.filter(tfIsLiveInv);
+  // A partly paid open invoice may be a payment in progress — never void it automatically
+  const part = live.find(i => (parseFloat(i.paidAmount) || 0) > 0);
+  if (part) return { p, block: `${tfInvLabel(part) || 'An open invoice'} is partly paid. Review it on the player page instead` };
   const r = await tfGetRosterPlayer(p) || {};
   const to = (live.find(i => i.sendTo && i.status === 'sent') || live.find(i => i.sendTo) || {}).sendTo
           || r.fatherEmail || r.motherEmail || r.email || p.email || '';
   if (!to) return { p, block: 'No parent or player email on file' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { p, block: `The family email “${to}” doesn’t look valid` };
   const amount = Math.round((parseFloat(p.balance) || 0) * 100) / 100;
   const today = new Date(); today.setHours(0,0,0,0);
   const due = new Date(today.getTime() + 7 * 864e5);
@@ -4889,6 +4895,7 @@ async function tfReminderPlan(pid, fresh = true) {
 /** Create + email the new invoice, then void the other open ones. Throws if the new invoice wasn't emailed
     (in that case nothing is voided, so the family still has their existing bill). */
 async function tfReminderSend(plan) {
+  if (!(plan.amount > 0) || !isFinite(plan.amount)) throw new Error('Invalid amount — nothing was sent.');
   const amt = '$' + plan.amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const data = await tfInvApi('POST', '', {
     playerPaymentId: plan.p._id, send: true, sendTo: plan.to, description: TF_REMINDER_DESC, amount: plan.amount,
@@ -4948,7 +4955,7 @@ async function tfResendReminder(pid) {
   _tfRemBusy.add(pid);
   try {
     let plan;
-    try { plan = await tfReminderPlan(pid); } catch (e) { return tfNotice('Reminder not sent', esc(e.message), 'err', 'err'); }
+    try { plan = await tfReminderPlan(pid, true, { allowRecent: true }); } catch (e) { return tfNotice('Reminder not sent', esc(e.message), 'err', 'err'); }
     if (plan.block) return tfNotice('Can’t send a reminder', esc(plan.block) + '.');
     const rem = tfReminderInv(pid);
     const remDue = rem && tfParseDate(rem.dueDate);
@@ -4985,21 +4992,23 @@ async function tfSendReminders() {
   try {
     try { await tfFreshPayment(''); await tfLoadReminderState(_playerPayments, true); }
     catch (e) { return tfNotice('Reminders not sent', esc(e.message), 'err', 'err'); }
-    const targets = _playerPayments.filter(p => (p.status === 'Paid' || p.status === 'Partial') && tfIsOverdueP(p) && !tfRemBlock(p) && !tfReminderInv(p._id));
-    if (!targets.length) { renderARTable(); return tfNotice('Nothing to send', 'Every overdue family already has an open reminder.', 'ok', 'ok'); }
+    const targets = _playerPayments.filter(p => (p.status === 'Paid' || p.status === 'Partial') && tfIsOverdueP(p) && !tfRemBlock(p));
+    if (!targets.length) { renderARTable(); return tfNotice('Nothing to send', 'No overdue families to remind.', 'ok', 'ok'); }
     const names = targets.map(p => esc(p.player_name || 'Player'));
+    const again = targets.filter(p => tfReminderInv(p._id)).length;
     let done = false;
     await tfDialog({
       title: `Send ${targets.length} payment reminder${targets.length > 1 ? 's' : ''}?`, okLabel: 'Send reminders',
       html: `Each family gets a new invoice for their current remaining balance, due <b>${esc(tfFmtDate(new Date(Date.now() + 7 * 864e5)))}</b>. Their other unpaid invoices are voided.<br><br>`
-        + names.slice(0, 8).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '') + '.',
+        + names.slice(0, 8).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '') + '.'
+        + (again ? `<br><br>${again} of them already ha${again === 1 ? 's' : 've'} a reminder — it will be replaced by the new one.` : ''),
       busyTitle: 'Sending reminders…', busyHtml: `Sending ${targets.length} reminder${targets.length > 1 ? 's' : ''}…`, errorTitle: 'Reminders not sent',
       action: async () => {
         const ok = [], skip = [], fail = [];
         for (const t of targets) {
           const nm = esc(t.player_name || 'Player');
           try {
-            const plan = await tfReminderPlan(t._id, false);
+            const plan = await tfReminderPlan(t._id, false, { reuseInvoices: true });
             if (plan.block) { skip.push(`${nm} — ${esc(plan.block)}`); continue; }
             const r = await tfReminderSend(plan);
             ok.push(nm + (r.notVoided.length ? ' <span style="color:#c8102e">(old invoice not voided)</span>' : ''));
@@ -7243,7 +7252,7 @@ async function portalLoadHome() {
     const dls = [...new Set(overdue.map(p => p.payment_deadline).filter(Boolean))];
     const dlTxt = dls.length === 1 ? ` · deadline was ${cpDate(dls[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : '';
     const reminded = overdue.filter(p => tfReminderInv(p._id)).length;
-    const todo = overdue.filter(p => !tfRemBlock(p) && !tfReminderInv(p._id)).length;
+    const todo = overdue.filter(p => !tfRemBlock(p)).length;
     tasks.push({ t: `${overdue.length} famil${overdue.length === 1 ? 'y is' : 'ies are'} past the payment deadline`,
       s: `${cpMoney2(overdueAmt)} outstanding${dlTxt}${reminded ? ` · ${reminded} reminded` : ''}`,
       cta: todo ? 'Send reminders' : 'View', act: todo ? 'tfSendReminders()' : '', icon: 'alert', chip: '#fde4e8', ink: '#c8102e', go: 'financials' });
